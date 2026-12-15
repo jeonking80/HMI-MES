@@ -17,6 +17,7 @@ from apps.api.capture_clock import (
     record_capture_clock,
     schema_revision,
 )
+from apps.api.database import revisions_from
 from apps.api.minute_aggregation import (
     ANALOG_UNITS,
     MINUTE,
@@ -26,24 +27,7 @@ from apps.api.minute_aggregation import (
 )
 from apps.api.retention_provenance import RAW_EXPIRED, expiry_windows, provenance
 
-TREND_REVISIONS = frozenset(
-    {
-        "0015_analog_history",
-        "0016_downtime_reasons",
-        "0017_guest_viewer",
-        "0018_clock_evidence",
-        "0019_registration_ids",
-        "0020_line_queue",
-        "0021_item_master",
-        "0022_ingest_retention",
-        "0023_ingest_compaction",
-        "0024_ingest_retired_segments",
-        "0025_mes_edit_audit",
-        "0026_queue_reenroll",
-        "0027_recipe_pressure",
-        "0028_work_order_reuse",
-    }
-)
+TREND_REVISIONS = revisions_from("0015_analog_history")
 
 
 @dataclass(frozen=True)

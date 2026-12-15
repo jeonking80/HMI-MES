@@ -13,7 +13,7 @@ from apps.api.auth import PERMISSIONS, AuthorizationError, Principal
 from apps.api.capture_clock import schema_revision
 from apps.api.commands import CommandConflict
 from apps.api.control_http import _configured
-from apps.api.database import SCHEMA_LOCK_ID, SUPPORTED_LINE_QUEUE_REVISIONS
+from apps.api.database import SCHEMA_LOCK_ID, SUPPORTED_LINE_QUEUE_REVISIONS, revisions_from
 from apps.api.settlement import reconcile_execution
 from apps.api.snapshot import SnapshotNotFound, read_snapshot
 from apps.api.work_order_workflow import BindIntent, _order_lock, bind_work_order
@@ -35,9 +35,7 @@ from contracts.models import (
     UTCTimestamp,
 )
 
-REENROLL_REVISIONS = frozenset(
-    {"0026_queue_reenroll", "0027_recipe_pressure", "0028_work_order_reuse"}
-)
+REENROLL_REVISIONS = revisions_from("0026_queue_reenroll")
 
 QUEUE_LOCK = "mes-line-queue"
 

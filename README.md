@@ -2,7 +2,7 @@
 
 가상 포장라인 설비를 **실제 암호화 OPC UA**로 연결해 설비 감시·제어, 알람, 작업지시, 생산실적 정산까지 이어지는 스마트팩토리 운영 시스템입니다. 현장 설비는 독립 실행되는 **설비 시뮬레이터 앱(가상 PLC 포함)**으로 구현했고, 운영 시스템은 그 데이터를 수집해 웹 HMI·MES 화면으로 제공합니다.
 
-**[포트폴리오 PDF (A4 가로 15쪽)](apps/web/public/portfolio/hmi-mes-portfolio.pdf)** · [구성과 촬영 범위](docs/HMI-MES-포트폴리오.md) — 2026-10-29 공개 배포를 실제 운전하며 촬영
+**[포트폴리오 PDF (A4 가로 14쪽)](apps/web/public/portfolio/hmi-mes-portfolio.pdf)** · [구성과 촬영 범위](docs/HMI-MES-포트폴리오.md) — 2026-10-29 공개 배포를 실제 운전하며 촬영
 
 KULS가 공개한 [HMI 시스템 구성예시](https://www.kuls.co.kr/ict/kict/ict_smartfactory_hmi.php)(현장설비 → Master PLC → OPC 서버 → HMI·MES 서버 → 모니터링)를 기준으로 각 계층의 역할을 직접 구현했습니다.
 
@@ -22,39 +22,39 @@ KULS가 공개한 [HMI 시스템 구성예시](https://www.kuls.co.kr/ict/kict/i
 
 ## 화면
 
-| 라인 모니터링 | 작업지시 · 공정 설정 |
+| 라인 모니터링 · 운전 제어 | 작업지시 · 공정 설정 · 품목 |
 |---|---|
-| 공정도, 48개 태그와 품질, 운전 요청·원래 ID 추적, 실링기 아날로그 알람 | 공정 설정 버전·작업지시 등록, 배포, 라인 실행 연결, 미연결 작업 취소 |
+| 공정도, 48개 태그와 품질, 운전 요청·원래 ID 추적, 운전 중 온도·속도·공압 설정 변경, 알람 이력 | 품목 기준정보, 공정 설정 버전, 작업지시 등록·수정·배포·취소, 회차별 재실행 및 대기열 |
 
-대시보드·트렌드·실적 보고서·SPC 관리도는 서버 API와 결합해 로컬 실제 실행(생산 → 종료 → 정산 후 화면 조회, CSV 내려받기)으로 검증했습니다. 조회 전용 운영 도우미(챗봇, NVIDIA Nemotron)는 공개 배포에서 실제 모델 응답을 확인했습니다. 같은 호스트의 시계 근거를 켠 실행에서는 트렌드 값과 가동·정지·불명 시간이 실제로 계산됩니다. 근거가 없는 구간은 정상으로 바꾸지 않고 "불명"으로 남깁니다.
+대시보드·트렌드·실적 보고서·SPC 관리도는 서버 API와 결합해 로컬 및 공개 배포 실제 실행(생산 → 종료 → 정산 후 화면 조회, CSV 내려받기)으로 검증했습니다. 조회 전용 운영 도우미(챗봇, NVIDIA Nemotron)는 공개 배포에서 실제 모델 응답을 확인했습니다. 시계 근거가 없는 구간은 정상으로 바꾸지 않고 "불명"으로 남깁니다.
 
 | 설비 트렌드 (실제 운전) | 실적 · 보고서 (실제 운전) |
 |---|---|
-| ![트렌드 — 실제 운전](docs/assets/screenshots/live-trends.png) | ![보고서 — 실제 운전](docs/assets/screenshots/live-reports.png) |
-| 1분 남짓의 운전이라 값이 있는 구간으로 자동 확대했습니다. 실링 온도가 설정값까지 오르는 곡선입니다. | 실행별 수량·정산과 가동·정지·불명 시간입니다. 시작 직후 근거가 없는 1초는 "불명"으로 남습니다. |
-| **생산 대시보드 (미리보기)** | **SPC 관리도 (미리보기)** |
-| ![대시보드 미리보기](docs/assets/screenshots/preview-dashboard.png) | ![SPC 미리보기](docs/assets/screenshots/preview-spc.png) |
+| ![트렌드 — 실제 운전](docs/assets/portfolio/13-trends.png) | ![보고서 — 실제 운전](docs/assets/portfolio/18b-report-detail.png) |
+| 2026-10-29 공개 배포 실제 운전 중 실링 온도 설정(150 → 155 ℃) 변화 추이입니다. | 작업 실행별 수량·정산 결과와 가동·정지·불명 시간입니다. |
+| **생산 대시보드 (실제 운전)** | **SPC 관리도 (실제 운전)** |
+| ![대시보드 — 실제 운전](docs/assets/portfolio/17-dashboard.png) | ![SPC 관리도 — 실제 운전](docs/assets/portfolio/19-spc.png) |
 
-<sub>위 두 장은 로컬 실제 운전 화면입니다. 아래 두 장은 계약 형식의 **고정 데이터로 렌더링한 미리보기**입니다. 짧은 검증 운전으로는 하루 단위 대시보드가 대부분 "불명"으로 나오고, SPC 관리한계는 20분 이상의 부분군이 쌓여야 계산되기 때문입니다.</sub>
+<sub>위 네 장 모두 2026-10-29 공개 배포(<https://hmi-mes.vercel.app>)를 실제 운전하며 촬영한 화면입니다(작업 실행 3건 모두 정산 완료).</sub>
 
-공개 화면(<https://hmi-mes.vercel.app>)에는 0018 이관과 원격 시계 측정이 적용되어 있습니다. 다만 기존 수집분은 측정 이전 데이터라 "시간 불명"으로 남고, 새 운전 데이터부터 시간이 계산됩니다([OPS-02 결과](docs/work-orders/reports/OPS-02.md)).
+공개 화면(<https://hmi-mes.vercel.app>)에는 스키마 마이그레이션(0028 기준: 품목 기준정보·공압 설정·작업지시 재사용 포함)과 원격 시계 측정이 적용되어 있습니다.
 
 ## 구현 현황
 
 | 단계 | 상태 |
 |---|---|
-| M0 계약·기반 (48개 태그, 명령·사건·전송 계약, DB·인증 설계) | 해당 범위 검증 통과 |
-| M1 설비 앱 (공정 모델, 가상 PLC, 명령 원장, SQLite 원자 저장, 인증 콘솔, OPC UA 서버) | 주요 경로 검증 통과, 전체 중단·복원 증적 남음 |
-| M2 연동 (OPC UA → 게이트웨이 버퍼 → HTTP → PostgreSQL, 명령 전달, 최종 정산) | 실제 네트워크 경로 검증 통과, 장시간·복구 성능 측정 남음 |
-| M3 HMI (인증, 실시간 화면, 운전 제어, 알람, 트렌드, 게스트 조회, 운영 도우미) | 구현·브라우저 검증, 로컬 시간 근거 결합 검증. 공개 화면의 새 데이터 시간 근거 실연 남음 |
-| M4 MES (작업지시, 실행 연결·취소, 정산, 실적 보고·CSV, 정지 사유, SPC, 대시보드) | 구현·로컬 실제 결합 검증, 공개 배포(DB 0018) 적용 |
-| M5 운영 (수락 시험 T01~T12, 성능, 장시간 운전, 백업·복원) | 일부 진행: T01~T12 분할 17개 통과(한 번에 묶은 실행 미실행), 백업 세트·별도 복원 검증. 과거 로컬 구성에서 30분 단절 후 208초 복구([CX-19](docs/work-orders/reports/CX-19.md))와 합성 7일 이력 조회 p95 1.4초([CX-20](docs/work-orders/reports/CX-20.md)) 통과, 최신 공개 배포에서는 재검증하지 않음. 깨끗한 빌드 릴리스 미실행, 8시간 운전 제외 |
+| M0 계약·기반 (48개 태그, 명령·사건·전송 계약, DB·인증 설계) | 검증 완료 |
+| M1 설비 앱 (공정 모델, 가상 PLC, 명령 원장, SQLite 원자 저장, 인증 콘솔, OPC UA 서버) | 핵심 경로 검증 완료 (전체 중단·복원 증적은 별도) |
+| M2 연동 (OPC UA → 게이트웨이 버퍼 → HTTP → PostgreSQL, 명령 전달, 최종 정산) | 실제 네트워크 경로 검증 완료 |
+| M3 HMI (인증, 실시간 화면, 운전 제어, 설비별 상세, 알람, 트렌드, 게스트 조회, 운영 도우미) | 구현·결합 검증 완료 (공개 배포 알람 규칙 연결은 범위 외) |
+| M4 MES (품목, 공정 설정, 작업지시 등록·재사용·취소, 대기열, 정산, 보고서·CSV, 정지 사유, SPC, 대시보드) | 구현·로컬 및 공개 배포 실제 운전 검증 완료 |
+| M5 운영 (수락 시험 T01~T12, 성능, 백업·복원) | T01~T12 분할 17개·백업 세트/복원 검증 완료. 30분 단절 후 208.3초 회복([CX-19](docs/work-orders/reports/CX-19.md))과 합성 7일 이력 p95 1.34~1.40초([CX-20](docs/work-orders/reports/CX-20.md))는 과거 로컬 구성에서 통과(최신 공개 배포 재측정·8시간 연속 운전 제외) |
 
-**전체 프로젝트는 아직 완료되지 않았습니다.** 작은 작업 단위의 통과를 전체 완료로 표시하지 않으며, 세부 근거는 [개발 진행 상태](docs/DEVELOPMENT_STATUS.md)와 [수락 시험 대응표](docs/ACCEPTANCE_EVIDENCE.md)에 있습니다.
+**구현 범위와 한계:** 시뮬레이터 기반 프로토타입이며, 실물 PLC 연동·8시간 연속 운전·공개 배포 알람 연결 등 의도적으로 제외한 항목과 세부 검증 근거는 [개발 진행 상태](docs/DEVELOPMENT_STATUS.md)와 [수락 시험 대응표](docs/ACCEPTANCE_EVIDENCE.md)에 그대로 기록했습니다.
 
-## 로컬 검증
+## 검증 및 CI
 
-CI 대신 저장소에 포함된 로컬 검사로 검증합니다. Docker(PostgreSQL)와 Chromium이 필요합니다.
+GitHub Actions([.github/workflows/ci.yml](.github/workflows/ci.yml))에서 PR/Push마다 Python 린트·포맷, 단위·계약 시험, 웹 테스트·타입 검사·린트·빌드를 자동 검증합니다. Docker(PostgreSQL 17)와 Chromium을 포함하는 전체 통합·종단 검증은 저장소의 로컬 검사 스크립트로 실행합니다.
 
 ```sh
 ./scripts/bootstrap-python.sh && ./scripts/bootstrap-web.sh && ./scripts/bootstrap-postgres.sh
@@ -63,9 +63,9 @@ VITE_SCREEN_TRANSPORT=polling VITE_ANALYTICS_PAGES=enabled npm --prefix apps/web
 .venv/bin/python scripts/check-operable-system.py          # 브라우저 → API → PostgreSQL → 게이트웨이 → OPC UA → 정산
 ```
 
-| 검사 | 최근 결과 |
+| 검사 | 최근 기록 |
 |---|---|
-| `check-local.sh` 전체 | 2026-10-23 통과(Codex 실행) — Python 2,354개, 웹 시험·타입 검사·린트·빌드 |
+| `check-local.sh` 전체 통과 기준 | 2026-10-23 통과(커밋 `c8a24c1`) — Python 2,354개, 웹 시험 91개·타입 검사·린트·빌드 (최신 화면·계약 변경에 맞춘 종단 시험 갱신 후 로컬 재실행 대기) |
 | `check-operable-system.py --analytics-dir …` | 2026-10-23 PASS — 같은 호스트 시계 근거로 실제 생산·정산 후 분석 화면 조회. 트렌드 GOOD 138점, 가동 6.4초, 정산 수량 일치 |
 | `check-operable-system.py --guest-dir …` | 2026-10-23 PASS — 게스트 버튼 진입, 조회 전용, 쓰기 403 |
 | `check-app-a-browser.py` | 2026-10-23 PASS — 로그인·권한·응답 유실 복구·작업지시·알람·취소 브라우저 시나리오 |
@@ -242,13 +242,13 @@ OPC UA 채택과 포장라인 공정은 본 프로젝트의 설계 선택입니�
 
 - [x] 시스템 범위와 기획서 작성
 - [x] 1단계 — 태그, 설비 상태, 명령과 생산 사건 계약 정의
-- [x] 2단계 — 설비 시뮬레이터와 가상 PLC·OPC UA 서버 구현 (전체 중단·복원 증적 남음)
-- [x] 3단계 — I/O 게이트웨이의 수집·저장·명령 전달 연결 (장시간·복구 성능 측정 남음)
-- [ ] 4단계 — HMI, 설비 상세, 알람과 트렌드 구현 (트렌드 구현·결합 완료, 시간 근거 구성·통신 알람 남음)
-- [ ] 5단계 — 작업지시, 생산실적, 정지 사유와 보고서 구현 (보고서·정지 사유·CSV 구현·결합 완료, 공개 배포 적용 남음)
-- [ ] 6단계 — 장애 복구, 권한, 백업 복원과 통합 검증
+- [x] 2단계 — 설비 시뮬레이터와 가상 PLC·OPC UA 서버 구현
+- [x] 3단계 — I/O 게이트웨이의 수집·저장·명령 전달 연결
+- [x] 4단계 — HMI, 설비 상세, 알람과 트렌드 구현 (공개 배포 알람 규칙 연결은 범위 외)
+- [x] 5단계 — 품목·작업지시·공정 설정, 생산실적, 정지 사유, 보고서·CSV, SPC, 대시보드 구현 및 공개 배포
+- [ ] 6단계 — 장애 복구, 권한, 백업 복원과 통합 검증 (T01~T12 분할 17개·백업/복원 통과, 최신 HEAD 전체 로컬 재검증 대기, 8시간 운전 제외)
 
-체크한 단계도 남은 항목이 있으면 괄호에 적었습니다. 단계별 실제 검증 결과는 [개발 진행 상태](docs/DEVELOPMENT_STATUS.md)에 기록합니다.
+단계별 실제 검증 결과와 남은 항목은 [개발 진행 상태](docs/DEVELOPMENT_STATUS.md)에 기록합니다.
 
 ## 10. 초기 검증 목표
 
@@ -287,11 +287,11 @@ OPC UA 채택과 포장라인 공정은 본 프로젝트의 설계 선택입니�
 
 ## 12. 실행 안내
 
-## 로컬 개발 환경
+### 로컬 개발 환경
 
-Python 3.12, uv, Node.js 22.12 이상인 22 LTS 또는 24 LTS, npm 10 이상을 사용한다. 전체 통합 시험에는 Linux의 로컬 Docker 데몬(`/var/run/docker.sock`)과 PostgreSQL 이미지가 필요하다. 직접 의존성 버전과 전체 해석 결과는 `pyproject.toml`·`uv.lock`, `apps/web/package.json`·`package-lock.json`에 고정한다.
+Python 3.12, uv, Node.js 22.12 이상인 22 LTS 또는 24 LTS, npm 10 이상을 사용합니다. 전체 통합 시험에는 Linux의 로컬 Docker 데몬(`/var/run/docker.sock`)과 PostgreSQL 이미지가 필요합니다. 직접 의존성 버전과 전체 해석 결과는 `pyproject.toml`·`uv.lock`, `apps/web/package.json`·`package-lock.json`에 고정합니다.
 
-저장소 루트에서 실행한다.
+저장소 루트에서 실행합니다.
 
 ```sh
 ./scripts/bootstrap-python.sh
@@ -300,7 +300,7 @@ Python 3.12, uv, Node.js 22.12 이상인 22 LTS 또는 24 LTS, npm 10 이상을 
 ./scripts/check-local.sh
 ```
 
-Python 환경은 `.venv`, 기본 설치 캐시는 `.cache`에 생성된다. 설치 스크립트는 기존 lockfile을 사용하며, 제공된 프록시와 CA 신뢰 설정을 유지한다.
+Python 환경은 `.venv`, 기본 설치 캐시는 `.cache`에 생성됩니다. 설치 스크립트는 기존 lockfile을 사용하며, 제공된 프록시와 CA 신뢰 설정을 유지합니다.
 
 개별 검증:
 
@@ -310,36 +310,35 @@ Python 환경은 `.venv`, 기본 설치 캐시는 `.cache`에 생성된다. 설�
 .venv/bin/python contracts/tags/validate.py
 ```
 
-검사 명령은 실패를 그대로 반환하며 시험이 하나도 수집되지 않은 상태도 성공으로 처리하지 않는다. 위 명령은 현재 구현된 검증만 실행하며, T01~T12나 장시간 성능 시험 전체를 대신하지 않는다.
+검사 명령은 실패를 그대로 반환하며 시험이 하나도 수집되지 않은 상태도 성공으로 처리하지 않습니다. 위 명령은 현재 구현된 검증만 실행하며, 장시간 성능 시험 전체를 대신하지 않습니다.
 
-## 통신·DB 기반 확인
+### 통신·DB 기반 확인
 
 ```sh
 .venv/bin/python scripts/opcua_poc.py
 .venv/bin/python scripts/probe-postgres.py
 ```
 
-OPC UA PoC는 별도 로컬 서버 프로세스에서 실제 암호화 통신을 검증한다. 명령은 `POC_ONLY`로 거절하며 실제 운전은 수행하지 않는다. [검증 범위](docs/architecture/OPCUA_POC.md)에 인증서 시험과 제한을 기록했다.
+OPC UA PoC는 별도 로컬 서버 프로세스에서 실제 암호화 통신을 검증합니다. 명령은 `POC_ONLY`로 거절하며 실제 운전은 수행하지 않습니다. [검증 범위](docs/architecture/OPCUA_POC.md)에 인증서 시험과 제한을 기록했습니다.
 
-PostgreSQL 확인에는 로컬 Docker 데몬과 고정된 PostgreSQL 이미지 접근이 필요하다. 임시 비밀번호와 임시 컨테이너로 인증 연결·정밀도·제약·롤백을 확인한 뒤 회수한다. 업무 DB 스키마와 백업·복원 시험을 대신하지 않는다.
+PostgreSQL 확인에는 로컬 Docker 데몬과 고정된 PostgreSQL 이미지 접근이 필요합니다. 임시 비밀번호와 임시 컨테이너로 인증 연결·정밀도·제약·롤백을 확인한 뒤 회수합니다. 업무 DB 스키마와 백업·복원 시험을 대신하지 않습니다.
 
-현재 DB 마이그레이션·기준 정보 등록은 별도 `HMI_DATABASE_DSN` 런타임 변수를 사용한다. `.env.example`의 다른 DB 필드를 조합하는 서비스 설정 로더는 아직 미구현이다. 실제 DB에 적용하기 전 [초기 DB 구성 절차](docs/architecture/DATABASE_BOOTSTRAP.md)를 따른다.
+현재 DB 마이그레이션·기준 정보 등록은 별도 `HMI_DATABASE_DSN` 런타임 변수를 사용합니다. `.env.example`의 다른 DB 필드를 조합하는 서비스 설정 로더는 아직 미구현입니다. 실제 DB에 적용하기 전 [초기 DB 구성 절차](docs/architecture/DATABASE_BOOTSTRAP.md)를 따릅니다.
 
-## 앱 A 웹 개발 기반 실행
+### 앱 A 웹 개발 기반 실행
 
 ```sh
 cd apps/web
 npm run dev
 ```
 
-앱 A에는 로그인·초기 비밀번호 변경, WebSocket으로 갱신하는 48개 태그·공정도, 역할별 운전 요청과 원래 ID 결과 추적을 제공한다. 통신 지연·품질 불명·미수신을 구별한다. 작업지시 등록·배포·실행 연결과 알람 확인·메모의 API 및 결합 브라우저를 검증했다. 정산된 실행의 기록 보관/다음 작업 준비 화면은 후속 검증 중이다. 트렌드·보고·후속 MES 업무와 전체 수락 조건은 아직 완료하지 않았다. 사용자 API와 빌드 화면을 함께 실행하는 절차는 [앱 A 실행](docs/architecture/API_RUN.md), 개발·빌드 명령은 [웹 README](apps/web/README.md)를 참고한다.
+앱 A에는 로그인·초기 비밀번호 변경, 게스트 둘러보기, 실시간 48개 태그·공정도·설비 상세, 역할별 운전 제어와 원래 ID 결과 추적, 품목·공정 설정·작업지시(재사용·대기열·취소), 알람, 트렌드, 생산 대시보드, 실적 보고서·CSV, SPC 관리도, 조회 전용 운영 도우미를 제공합니다. 통신 지연·품질 불명·미수신을 구별하며, 사용자 API와 빌드 화면을 함께 실행하는 절차는 [앱 A 실행](docs/architecture/API_RUN.md), 개발·빌드 명령은 [웹 README](apps/web/README.md)를 참고합니다.
 
-게이트웨이는 기본 수집 외에 `--enable-commands`로 명령 추적, `--enable-settlement`로 원래 실행의 최종 요약 대조를 명시적으로 켠다. 두 기능의 접수·결과 불명·정산 보류를 성공으로 치환하지 않는다. [연동 실행 절차](docs/architecture/M2_RUN.md)와 [현재 검증 상태](docs/DEVELOPMENT_STATUS.md)를 확인한다.
+게이트웨이는 기본 수집 외에 `--enable-commands`로 명령 추적, `--enable-settlement`로 원래 실행의 최종 요약 대조를 명시적으로 켭니다. 두 기능의 접수·결과 불명·정산 보류를 성공으로 치환하지 않습니다. [연동 실행 절차](docs/architecture/M2_RUN.md)와 [현재 검증 상태](docs/DEVELOPMENT_STATUS.md)를 확인합니다.
 
-별도 앱 B에는 로그인·비밀번호 변경·복구·가상 센서 조작·실제 명령 추적·생산 수량과 물품 위치·현장 대조 화면을 제공한다. [설비 앱 실행 절차](docs/architecture/SIMULATOR_RUN.md)로 시작하고 [콘솔 UI와 검증 범위](docs/architecture/SIMULATOR_CONSOLE_UI.md)를 확인한다. 앱 B의 로컬 대조는 앱 A MES 정산 완료를 뜻하지 않는다.
+별도 앱 B에는 로그인·비밀번호 변경·복구·가상 센서 조작·실제 명령 추적·생산 수량과 물품 위치·현장 대조 화면을 제공합니다. [설비 앱 실행 절차](docs/architecture/SIMULATOR_RUN.md)로 시작하고 [콘솔 UI와 검증 범위](docs/architecture/SIMULATOR_CONSOLE_UI.md)를 확인합니다. 앱 B의 로컬 대조는 앱 A MES 정산 완료를 뜻하지 않습니다.
 
-
-실링기 아날로그 알람의 규칙 등록과 수집 연결은 [알람 실행 절차](docs/architecture/ALARM_RUN.md)에 따라 명시적으로 설정한다. 수집 시각의 신뢰 근거가 없으면 불명으로 유지하며, 설치 기록만으로 감시 중이라고 단정하지 않는다. 실제 통신 경로와 개별 검증의 범위는 [개발 진행 상태](docs/DEVELOPMENT_STATUS.md)에 기록한다.
+실링기 아날로그 알람과 라인 PLC 고장 알람의 규칙 등록·수집 연결은 [알람 실행 절차](docs/architecture/ALARM_RUN.md)에 따라 명시적으로 설정합니다. 수집 시각의 신뢰 근거가 없으면 불명으로 유지하며, 설치 기록만으로 감시 중이라고 단정하지 않습니다. 실제 통신 경로와 개별 검증의 범위는 [개발 진행 상태](docs/DEVELOPMENT_STATUS.md)에 기록합니다.
 
 ## 13. 참고 자료
 

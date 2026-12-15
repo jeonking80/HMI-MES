@@ -222,7 +222,7 @@ export default function App() {
           {guestMode && <div className="message guest-banner" role="status">게스트 조회 모드입니다. 화면을 둘러볼 수 있지만 운전·등록 요청은 서버가 거절합니다. 세션은 30분 뒤 종료됩니다.</div>}
           {error && <div className="message error" role="alert">{error}</div>}
           {notice && <div className="message success" role="status">{notice}</div>}
-          <LineDataProvider session={session} onSessionInvalid={invalidateSession}>
+          <LineDataProvider session={session} active={workspaceTab === 'operations' || workspaceTab === 'control' || workspaceTab === 'alarms'} onSessionInvalid={invalidateSession}>
             {/* One line page at a time: each owns its command tracker, so two never poll the same command. */}
             {workspaceTab === 'operations' && <MonitorPage session={session} onSessionInvalid={invalidateSession} workflow={workflow} tracked={tracked} setTracked={setTracked} onOpenControl={zone => { setControlZone(zone); navigate('control') }} onOpenAlarms={() => navigate('alarms')} />}
             {workspaceTab === 'control' && <ControlPage session={session} onSessionInvalid={invalidateSession} workflow={workflow} tracked={tracked} setTracked={setTracked} zone={controlZone} onZone={setControlZone} selectedOrder={selectedOrder} onSelectOrder={setSelectedOrder} onOpenMonitor={() => navigate('operations')} onOpenOrders={() => { setDraftsTab('orders'); navigate('orders') }} onOpenReports={() => navigate('reports')} />}
@@ -302,7 +302,7 @@ export default function App() {
           <p id="session-reset" className="session-note">페이지를 새로고침하거나 다시 열면 재로그인이 필요합니다.</p>
         </div>
       </main>
-      <footer className="footer"><span>HMI-MES · 앱 A</span><span>별도 설비 앱 B의 계정은 사용할 수 없습니다.</span></footer>
+      <footer className="footer"><span>HMI-MES · 앱 A · <a href="/portfolio/hmi-mes-portfolio.pdf" target="_blank" rel="noopener noreferrer">포트폴리오 소개 (PDF)</a></span><span>별도 설비 앱 B의 계정은 사용할 수 없습니다.</span></footer>
     </div>
   )
 }

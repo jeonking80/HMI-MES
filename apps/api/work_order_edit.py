@@ -16,6 +16,7 @@ from sqlalchemy import Connection, text
 
 from apps.api.auth import Principal
 from apps.api.capture_clock import schema_revision
+from apps.api.database import revisions_from
 from apps.api.work_order_workflow import _event, _order_lock, _version, _workflow_ready
 from apps.api.work_orders import (
     REUSE_REVISIONS,
@@ -29,9 +30,7 @@ from apps.api.work_orders import (
 from contracts.conflict_codes import ConflictReason
 from contracts.models import ContractModel, Identifier, PositiveUInt64, UTCTimestamp
 
-EDIT_REVISIONS = frozenset(
-    {"0025_mes_edit_audit", "0026_queue_reenroll", "0027_recipe_pressure", "0028_work_order_reuse"}
-)
+EDIT_REVISIONS = revisions_from("0025_mes_edit_audit")
 _ID = TypeAdapter(Identifier)
 _FIELDS = ("recipe_version_id", "target_quantity", "planned_date")
 

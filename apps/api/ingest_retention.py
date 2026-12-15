@@ -13,22 +13,14 @@ from weakref import WeakKeyDictionary
 import sqlalchemy as sa
 
 from apps.api.capture_clock import schema_revision
-from apps.api.database import SCHEMA_LOCK_ID
+from apps.api.database import SCHEMA_LOCK_ID, revisions_from
 
 RETENTION_REVISION = "0022_ingest_retention"
 COMPACTION_REVISION = "0023_ingest_compaction"
 SEGMENTS_REVISION = "0024_ingest_retired_segments"
-SEGMENTS_REVISIONS = frozenset(
-    {
-        SEGMENTS_REVISION,
-        "0025_mes_edit_audit",
-        "0026_queue_reenroll",
-        "0027_recipe_pressure",
-        "0028_work_order_reuse",
-    }
-)
-COMPACTION_REVISIONS = frozenset({COMPACTION_REVISION}) | SEGMENTS_REVISIONS
-RETENTION_REVISIONS = COMPACTION_REVISIONS | {RETENTION_REVISION}
+SEGMENTS_REVISIONS = revisions_from(SEGMENTS_REVISION)
+COMPACTION_REVISIONS = revisions_from(COMPACTION_REVISION)
+RETENTION_REVISIONS = revisions_from(RETENTION_REVISION)
 _LOG = logging.getLogger(__name__)
 _MAINTENANCE_LOCK = threading.Lock()
 _MAINTENANCE_STATE = WeakKeyDictionary()

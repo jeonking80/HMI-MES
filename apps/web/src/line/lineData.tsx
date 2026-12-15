@@ -9,7 +9,7 @@ import type { Heartbeat, LineData, LiveLine, Source, Tone } from './lineState'
 
 class ReadError extends Error { constructor(public status: number) { super('read failed') } }
 
-export function LineDataProvider({ session, onSessionInvalid, children }: { session: Session; onSessionInvalid: () => void; children: ReactNode }) {
+export function LineDataProvider({ session, onSessionInvalid, active = true, children }: { session: Session; onSessionInvalid: () => void; active?: boolean; children: ReactNode }) {
   const [sources, setSources] = useState<Source[] | null>(null)
   const [selected, setSelected] = useState('')
   const [sourceError, setSourceError] = useState('')
@@ -36,20 +36,22 @@ export function LineDataProvider({ session, onSessionInvalid, children }: { sess
   const source = sources && selected !== '' ? sources[Number(selected)] : undefined
   const base = { sources, sourceError, selected, select: setSelected, retry: () => setAttempt(value => value + 1), source }
   if (!source) return <LineContext.Provider value={{ ...base, live: null }}>{children}</LineContext.Provider>
-  return <LiveProvider key={`${source.line_id}/${source.source_id}/${source.stream_id}`} base={base} source={source} session={session} onSessionInvalid={onSessionInvalid}>{children}</LiveProvider>
+  return <LiveProvider key={`${source.line_id}/${source.source_id}/${source.stream_id}`} base={base} source={source} session={session} onSessionInvalid={onSessionInvalid} active={active}>{children}</LiveProvider>
 }
 
-function LiveProvider({ base, source, session, onSessionInvalid, children }: { base: Omit<LineData, 'live'>; source: Source; session: Session; onSessionInvalid: () => void; children: ReactNode }) {
-  const stream = useScreenSubscription(source, session.csrf_token, onSessionInvalid)
+function LiveProvider({ base, source, session, onSessionInvalid, active, children }: { base: Omit<LineData, 'live'>; source: Source; session: Session; onSessionInvalid: () => void; active: boolean; children: ReactNode }) {
+  const stream = useScreenSubscription(source, session.csrf_token, onSessionInvalid, active)
   const snapshot = stream.projection
   // Ages run on the server clock: the emission time plus local time since arrival.
   const sinceArrival = Math.max(0, stream.now - stream.receivedAt)
   const now = snapshot ? Date.parse(snapshot.screen.emitted_at) + sinceArrival : stream.now
   const freshTime = (value: string) => { const age = now - Date.parse(value); return age >= 0 && age < 3000 }
   const current = stream.phase === 'synced' && snapshot !== null && sinceArrival < 3000
-  const sample = (tagId: string) => snapshot?.screen.view.samples.find(item => item.tag_id === tagId)
+  const sampleByTag = new Map(snapshot?.screen.view.samples.map(item => [item.tag_id, item] as const) ?? [])
+  const evidenceByTag = new Map(snapshot?.evidence.map(entry => [entry.tag_id, entry] as const) ?? [])
+  const sample = (tagId: string) => sampleByTag.get(tagId)
   const sampleFresh = (item: Sample | undefined) => {
-    const evidence = snapshot?.evidence.find(entry => entry.tag_id === item?.tag_id)
+    const evidence = item ? evidenceByTag.get(item.tag_id) : undefined
     return current && !!item && evidence?.fresh === true && freshTime(evidence.captured_at) && freshTime(evidence.stored_at) && freshTime(item.acquired_at)
   }
   const derivedUsable = (tagId: string) => {
@@ -79,9 +81,9 @@ function LiveProvider({ base, source, session, onSessionInvalid, children }: { b
   }
   const controlValues = Object.fromEntries(snapshot?.screen.view.samples.map(item => [item.tag_id, item.reading.value]) ?? [])
   const allControlSamples = snapshot?.screen.view.samples.length === tagMetadata.length
-    && new Set(snapshot.screen.view.samples.map(item => item.tag_id)).size === tagMetadata.length
+    && sampleByTag.size === tagMetadata.length
     && tagMetadata.every(tag => {
-      const item = snapshot.screen.view.samples.find(entry => entry.tag_id === tag.logical_name)
+      const item = sampleByTag.get(tag.logical_name)
       return sampleFresh(item) && !!item && (item.status_code >>> 30) === 0 && item.reading.value !== null
         && item.source_timestamp !== null && Number.isFinite(Date.parse(item.source_timestamp))
         && Date.parse(item.source_timestamp) - Date.parse(item.acquired_at) <= 2000

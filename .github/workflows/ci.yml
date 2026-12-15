@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_full_e2e:
+        description: "Run full Docker PostgreSQL + Playwright check-local.sh suite"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python Lint, Contract & Unit Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: ./scripts/bootstrap-python.sh
+
+      - name: Lint and format check
+        run: ./scripts/check-python.sh lint
+
+      - name: Validate 48-tag contract
+        run: .venv/bin/python contracts/tags/validate.py
+
+      - name: Run unit and contract tests
+        run: .venv/bin/python -m pytest tests/unit tests/contract -q
+
+  web:
+    name: Web Tests, Typecheck, Lint & Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        run: ./scripts/bootstrap-web.sh
+
+      - name: Run screen tests
+        working-directory: apps/web
+        run: npm run test:screen
+
+      - name: Typecheck and lint
+        working-directory: apps/web
+        run: |
+          npm run typecheck
+          npm run lint
+
+      - name: Build default and Vercel polling bundles
+        working-directory: apps/web
+        run: |
+          npm run build
+          VITE_SCREEN_TRANSPORT=polling VITE_ANALYTICS_PAGES=enabled npm run build
+
+  full-local-suite:
+    name: Full Docker PostgreSQL + Playwright Suite
+    if: github.event_name == 'workflow_dispatch' && inputs.run_full_e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Bootstrap Python, Web, PostgreSQL, and Chromium
+        run: |
+          ./scripts/bootstrap-python.sh
+          ./scripts/bootstrap-web.sh
+          ./scripts/bootstrap-postgres.sh
+          .venv/bin/playwright install chromium
+
+      - name: Build web dist for browser e2e tests
+        working-directory: apps/web
+        run: npm run build
+
+      - name: Run full check-local.sh
+        run: ./scripts/check-local.sh

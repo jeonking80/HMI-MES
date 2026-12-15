@@ -10,11 +10,17 @@ const delays = [1000, 2000, 4000, 8000, 15000]
 const transport = screenTransport(import.meta.env.VITE_SCREEN_TRANSPORT)
 
 /** One bounded connection lifecycle. Credentials are sent only in the first WS frame. */
-export function useScreenSubscription(scope: ScreenScope, csrf: string, onSessionInvalid: () => void) {
+export function useScreenSubscription(scope: ScreenScope, csrf: string, onSessionInvalid: () => void, active = true) {
   const [subscription, setSubscription] = useState<Subscription>(() => ({ projection: null, phase: 'connecting', message: '', now: Date.now(), receivedAt: Date.now() }))
   const projection = useRef<ScreenProjection | null>(null)
   const receivedAt = useRef(0)
+  const activeRef = useRef(active)
+  activeRef.current = active
+  const pollerRef = useRef<ReturnType<typeof createScreenPoller> | null>(null)
   const [revision, setRevision] = useState(0)
+  useEffect(() => {
+    if (active && document.visibilityState === 'visible') pollerRef.current?.resume()
+  }, [active])
   useEffect(() => {
     let alive = true
     const expectedScope = { line_id: scope.line_id, source_id: scope.source_id, stream_id: scope.stream_id }
@@ -23,19 +29,20 @@ export function useScreenSubscription(scope: ScreenScope, csrf: string, onSessio
       const poller = createScreenPoller({
         scope: expectedScope, initialProjection: projection.current,
         online: () => navigator.onLine,
-        visible: () => document.visibilityState === 'visible',
+        visible: () => document.visibilityState === 'visible' && activeRef.current,
         onProjection: value => { if (alive) { projection.current = value; receivedAt.current = Date.now() } },
         onPhase: (phase, message) => { if (alive) setSubscription({ projection: projection.current, phase, message, now: Date.now(), receivedAt: receivedAt.current }) },
         onSessionInvalid,
       })
+      pollerRef.current = poller
       poller.start()
       const watchdog = window.setInterval(() => poller.watchdog(), 250)
-      const aging = window.setInterval(() => { if (alive) setSubscription(previous => ({ ...previous, now: Date.now() })) }, 500)
+      const aging = window.setInterval(() => { if (alive && activeRef.current && document.visibilityState === 'visible') setSubscription(previous => ({ ...previous, now: Date.now() })) }, 500)
       const offline = () => poller.offline()
-      const shown = () => { if (document.visibilityState === 'visible') poller.resume() }
+      const shown = () => { if (document.visibilityState === 'visible' && activeRef.current) poller.resume() }
       window.addEventListener('offline', offline)
       document.addEventListener('visibilitychange', shown)
-      return () => { alive = false; poller.stop(); window.removeEventListener('offline', offline); document.removeEventListener('visibilitychange', shown); window.clearInterval(watchdog); window.clearInterval(aging) }
+      return () => { alive = false; pollerRef.current = null; poller.stop(); window.removeEventListener('offline', offline); document.removeEventListener('visibilitychange', shown); window.clearInterval(watchdog); window.clearInterval(aging) }
     }
     let generation = 0
     let reconnects = 0

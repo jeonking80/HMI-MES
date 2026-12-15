@@ -10,26 +10,15 @@ from typing import Any
 import sqlalchemy as sa
 from pydantic import TypeAdapter
 
+from apps.api.database import revisions_from
 from contracts.models import Identifier, UInt64, UTCTimestamp
 from contracts.transport import BatchBody
 from contracts.transport import batch_digest as digest_body
 
 CLOCK_EVIDENCE_REVISION = "0018_clock_evidence"
-CLOCK_EVIDENCE_REVISIONS = frozenset(
-    {
-        CLOCK_EVIDENCE_REVISION,
-        "0019_registration_ids",
-        "0020_line_queue",
-        "0021_item_master",
-        "0022_ingest_retention",
-        "0023_ingest_compaction",
-        "0024_ingest_retired_segments",
-        "0025_mes_edit_audit",
-        "0026_queue_reenroll",
-        "0027_recipe_pressure",
-        "0028_work_order_reuse",
-    }
-)
+CLOCK_EVIDENCE_REVISIONS = revisions_from(CLOCK_EVIDENCE_REVISION)
+_RETENTION_REVISIONS = revisions_from("0022_ingest_retention")
+_COMPACTION_REVISIONS = revisions_from("0023_ingest_compaction")
 NORMALIZATION_VERSION = "api-interval-midpoint-v1"
 UNKNOWN_MINUTE = json.dumps(
     {"value": None, "min": None, "max": None, "quality": "TIME_UNKNOWN", "valid_count": 0}
@@ -64,14 +53,7 @@ def capture_frontier_table(connection, *, alias="capture_history", deduplicate=T
     avoid sorting/deduplicating the full retained history on every capture.
     """
     revision = schema_revision(connection)
-    if revision in {
-        "0023_ingest_compaction",
-        "0024_ingest_retired_segments",
-        "0025_mes_edit_audit",
-        "0026_queue_reenroll",
-        "0027_recipe_pressure",
-        "0028_work_order_reuse",
-    }:
+    if revision in _COMPACTION_REVISIONS:
         union = "UNION" if deduplicate else "UNION ALL"
         return f"""(SELECT gateway_id,source_id,stream_id,capture_generation,capture_seq,
             captured_at,clock_epoch,monotonic_seconds FROM ingest_receipts
@@ -495,15 +477,7 @@ def _fence_expired_reversal_minutes(connection, body, epoch, cutoff):
     rows and the permanent reversal state are retained.
     """
     revision = schema_revision(connection)
-    if revision not in {
-        "0022_ingest_retention",
-        "0023_ingest_compaction",
-        "0024_ingest_retired_segments",
-        "0025_mes_edit_audit",
-        "0026_queue_reenroll",
-        "0027_recipe_pressure",
-        "0028_work_order_reuse",
-    }:
+    if revision not in _RETENTION_REVISIONS:
         return
     binding = dict(
         source=body.source_id,
@@ -514,14 +488,7 @@ def _fence_expired_reversal_minutes(connection, body, epoch, cutoff):
         cutoff=cutoff,
     )
     compact = ""
-    if revision in {
-        "0023_ingest_compaction",
-        "0024_ingest_retired_segments",
-        "0025_mes_edit_audit",
-        "0026_queue_reenroll",
-        "0027_recipe_pressure",
-        "0028_work_order_reuse",
-    }:
+    if revision in _COMPACTION_REVISIONS:
         compact = """ OR EXISTS(SELECT 1 FROM ingest_retention_ranges
         WHERE source_id=:source AND stream_id=:stream AND gateway_id=:gateway
           AND capture_generation=:generation AND :epoch=ANY(clock_epochs)

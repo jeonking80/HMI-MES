@@ -9,15 +9,15 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "excludeFiles": "{.local/**,.cache/**,.venv/**,tests/**,docs/**,deploy/**,apps/web/node_modules/**,apps/web/src/**,**/*.sqlite*,**/*.pem,**/*.der,**/*.log}"
+      "excludeFiles": "{.local/**,.cache/**,.venv/**,tests/**,docs/**,deploy/**,scripts/**,apps/web/node_modules/**,apps/web/src/**,apps/web/public/**,apps/web/dist/**,**/*.sqlite*,**/*.pem,**/*.der,**/*.log}"
     },
     "api/ingest.py": {
       "maxDuration": 60,
-      "excludeFiles": "{.local/**,.cache/**,.venv/**,tests/**,docs/**,deploy/**,apps/web/node_modules/**,apps/web/src/**,**/*.sqlite*,**/*.pem,**/*.der,**/*.log}"
+      "excludeFiles": "{.local/**,.cache/**,.venv/**,tests/**,docs/**,deploy/**,scripts/**,apps/web/node_modules/**,apps/web/src/**,apps/web/public/**,apps/web/dist/**,**/*.sqlite*,**/*.pem,**/*.der,**/*.log}"
     },
     "api/analytics.py": {
       "maxDuration": 60,
-      "excludeFiles": "{.local/**,.cache/**,.venv/**,tests/**,docs/**,deploy/**,apps/web/node_modules/**,apps/web/src/**,**/*.sqlite*,**/*.pem,**/*.der,**/*.log}"
+      "excludeFiles": "{.local/**,.cache/**,.venv/**,tests/**,docs/**,deploy/**,scripts/**,apps/web/node_modules/**,apps/web/src/**,apps/web/public/**,apps/web/dist/**,**/*.sqlite*,**/*.pem,**/*.der,**/*.log}"
     }
   },
   "routes": [

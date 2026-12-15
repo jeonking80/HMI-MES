@@ -127,9 +127,13 @@ function stepOf(live: LiveLine, powerState: string | null, run: ActiveRun | null
   if (powerState !== 'RUNNING' && powerState !== 'NOT_MANAGED') return { current: 1, fault, unknown: powerState === null || powerState === 'UNKNOWN' }
   const made = production(live.known)
   const produced = (made.good ?? 0) + (made.reject ?? 0) > 0
-  if (run === null || (run && run.settlement !== 'PENDING')) return { current: 2, fault, unknown }
+  if (live.lineState === null && (live.snapshot?.screen.view.state === 'RUNNING' || live.snapshot?.screen.view.state === 'PAUSED')) {
+    return { current: 4, fault: false, unknown: true }
+  }
   if ([2, 3].includes(state)) return { current: 4, fault, unknown }
-  if (state === 4 || (produced && [0, 1].includes(state))) return { current: 5, fault, unknown }
+  if ((run === null && !live.executionId) || (run && run.settlement !== 'PENDING')) return { current: 2, fault, unknown }
+  if (state === 1) return { current: produced ? 4 : 3, fault, unknown }
+  if (state === 4 || (produced && state === 0)) return { current: 5, fault, unknown }
   return { current: produced ? 4 : 3, fault, unknown }
 }
 
@@ -182,7 +186,7 @@ function LiveControl({ live, source, session, onSessionInvalid, workflow, tracke
       <StateBadge id="line-state" state={live.lineState ?? 'UNKNOWN'} />
       <span className="lc-strip-job">{run ? `${run.workOrderId}` : '불러온 작업 없음'}</span>
       <span className="lc-spacer" />
-      <span>PLC 통신 <strong data-tone={live.heartbeat === 'GOOD' ? undefined : 'bad'}>{live.heartbeatLabel}</strong></span>
+      <span>PLC 통신 <strong id="heartbeat-state" data-state={live.heartbeat} data-tone={live.heartbeat === 'GOOD' ? undefined : 'bad'}>{live.heartbeatLabel}</strong></span>
       <span id="snapshot-health" data-tone={live.healthTone}>데이터 {live.health}</span>
       <button type="button" className="lc-link light" onClick={onOpenMonitor}>모니터링 →</button>
     </div>

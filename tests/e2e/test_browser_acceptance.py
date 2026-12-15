@@ -262,6 +262,7 @@ async def test_t06_browser_real_disconnect(pipeline, tmp_path, acceptance_eviden
         h.inputs(temperature_offset_c=25.0)
         alarm = await h.alarm("Sealer", "ACTIVE_UNACKNOWLEDGED")
         alarm_id = alarm["instance"]["alarm_id"]
+        await h.open_page("control")
         await expect(h.page.locator("#heartbeat-state")).to_have_attribute("data-state", "GOOD")
         await expect(h.page.locator("#command-PAUSE")).to_be_enabled()
         h.worker_enabled = False
@@ -299,6 +300,10 @@ async def test_t06_browser_real_disconnect(pipeline, tmp_path, acceptance_eviden
             and timeline[2]["pause_disabled"],
             timeline=timeline,
         )
+        await h.open_page("operations")
+        details = h.page.locator("#equipment-details")
+        if await details.get_attribute("open") is None:
+            await details.locator("summary").click()
         values = h.page.locator('[data-tag-id="Sealer.TemperaturePV"]')
         e.check(
             "no_zero_substitution",

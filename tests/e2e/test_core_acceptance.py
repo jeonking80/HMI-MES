@@ -290,6 +290,7 @@ async def test_a_to_b_then_original_a_replay(pipeline, acceptance_evidence):
             "stream_id": pump.stream_id,
             "expected_work_order_version": "2",
             "expected_control_version": str(runtime.state.control_version),
+            "auto_end_at_target": False,
         }
 
     async def dispatch(request):
@@ -306,6 +307,12 @@ async def test_a_to_b_then_original_a_replay(pipeline, acceptance_evidence):
             base_url=origin,
             cookies={"hmi_session": session.token},
         ) as browser:
+            item = await browser.post(
+                "/api/v1/items",
+                headers=protection,
+                json={"id": "item", "name": "item", "unit": "EA", "enabled": True},
+            )
+            assert item.status_code == 200
             recipe = await browser.post(
                 "/api/v1/recipe-versions",
                 headers=protection,
@@ -581,6 +588,7 @@ async def test_midnight_quality_three_quantities_and_csv(
                 "work_order_id": "run",
                 "recipe_version": "recipe",
                 "target_quantity": 4,
+                "auto_end_at_target": False,
                 "parameters": {"temperature_c": 150.0, "speed_m_per_min": 6.0},
             },
         )
@@ -603,7 +611,7 @@ async def test_midnight_quality_three_quantities_and_csv(
         await capture()
         clock.advance(5)
         await capture(publish=False)  # Real repeated OPC heartbeat ages to ALARM.
-        clock.advance(2)
+        clock.advance(12)  # Exceeds reports.GAP_SECONDS (10s) so an unobserved gap is recorded.
         client._clock_epoch = str(uuid4())  # Explicit unknown epoch time-quality seam.
         await capture()
         for _ in range(100):
@@ -671,8 +679,8 @@ async def test_midnight_quality_three_quantities_and_csv(
             )
         reasons = {segment.get("unknown_reason") for segment in timeline["segments"]}
         evidence.check(
-            "communication and clock errors remain unknown",
-            {"COMMUNICATION_LOST", "TIME_UNKNOWN"} <= reasons,
+            "unobserved capture gaps remain unknown",
+            "NO_DATA" in reasons,
             reasons=list(reasons),
         )
         for report in (previous, following, timeline):

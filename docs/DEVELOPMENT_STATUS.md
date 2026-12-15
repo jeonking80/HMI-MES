@@ -798,3 +798,19 @@ M1의 주요 독립 운전·권한·실제 생산 경로는 확인했지만, 원
   - 화면 개편으로 시험이 쓰던 요소의 위치가 바뀌었다. 운전 버튼은 운전 제어 화면으로, 명령 조회는 접힌 영역으로 옮겼다. 알람의 "기록 새로 조회" 버튼은 없앴고, 범위 선택은 별도 드롭다운이 됐다. 브라우저 수락 시험 9개가 이 때문에 실패한다.
   - 품목 기준정보가 도입되고, 목표 도달 시 자동 종료가 기본값이 됐다. 이것이 핵심 수락 시험 2개(`test_a_to_b_then_original_a_replay`, `test_midnight_quality_three_quantities_and_csv`)의 실패 원인이다. 품목 선등록과 자동 종료 끄기를 넣어 봤지만, 이어서 `ENDING`/`NO_DATA` 판정 차이가 나와 수정을 원복했다.
 - 남은 일: 위 종단 시험을 현재 화면·계약에 맞게 갱신하고, 최신 소스로 전체 로컬 검사를 다시 통과시킨다.
+
+### 2026-12-15 포트폴리오 제출 전 코드·문서·CI 보완
+
+- 종단(e2e) 시험 갱신 및 운전 제어 화면 보완:
+  - `tests/e2e/browser_boundary.py`, `tests/e2e/test_browser_acceptance.py`: Chromium 실행 파일 경로를 환경 변수·시스템 후보·Playwright 기본값 순으로 해석하도록 바꾸고, 분할된 운전 제어(`#workspace-control`)·알람(`#workspace-alarms`)·라인 모니터링(`#workspace-operations`) 화면 이동, 접힌 명령 조회 영역(`.lc-lookup-box`) 열기, 정확한 알람 조회 범위 드롭다운(`조회 범위`) 선택에 맞췄다.
+  - `apps/web/src/line/ControlPage.tsx`: 고장 리셋 후 `READY` 상태나 통신 단절 시 `RUNNING`/`PAUSED` 제어 단계가 잘못 전환되지 않도록 `stepOf()`를 보완하고, PLC 통신 상태 배지에 `#heartbeat-state`·`data-state`를 부여했다.
+  - `tests/e2e/test_core_acceptance.py`: `test_a_to_b_then_original_a_replay`에 품목 등록(`POST /api/v1/items`)과 `auto_end_at_target=False`를 명시했고, `test_midnight_quality_three_quantities_and_csv`에 `auto_end_at_target=False`와 `reports.py`의 `GAP_SECONDS`(10초) 초과 미관측 구간(`NO_DATA`) 검증을 반영했다.
+- 폴링·리비전·배포 설정 정비:
+  - `apps/web/src/useScreenSubscription.ts`, `apps/web/src/line/lineData.tsx`, `apps/web/src/App.tsx`: 라인 화면(`operations`, `control`, `alarms`) 외의 탭에서는 HTTP 1초 화면 폴링과 노화 타이머를 일시 정지해 불필요한 스냅샷 전송량을 줄이고, `LiveProvider` 태그·근거 조회를 `Map` 인덱싱으로 정리했다. 로그인 화면 하단에 포트폴리오 PDF 바로가기 링크를 추가했다.
+  - `apps/api/database.py` 및 6개 모듈(`capture_clock.py`, `trend_history.py`, `ingest_retention.py`, `work_order_edit.py`, `work_orders.py`, `line_queue.py`): 중복 하드코딩된 `SUPPORTED_*_REVISIONS` 집합을 단일 `MIGRATION_ORDER`와 `revisions_from()`으로 통합했다.
+  - `vercel.json`: Python 서버리스 함수의 `excludeFiles`에 `apps/web/public/**`, `apps/web/dist/**`, `scripts/**`를 추가했다.
+- 문서·CI·저장소 위생:
+  - `README.md`: 15쪽→14쪽 정정, 상·하단 모순 해소 및 문체 통일, 실제 운전 캡처 반영, 구현 범위·한계 정리.
+  - `.github/workflows/ci.yml`, `LICENSE` 추가.
+- 검증 범위(오프라인 제약): 원격 작업 VM의 외부 레지스트리(PyPI·npm·Docker Hub) 차단으로 인해 `ruff check`, `ruff format --check`, Python 문법 검사(`py_compile`), `MIGRATION_ORDER` 정합성 검사, Markdown 링크 검사까지만 실행해 통과했다. 전체 `./scripts/check-local.sh`(Docker PostgreSQL·Playwright 포함)와 웹 빌드/시험은 네트워크가 연결된 로컬 환경 또는 GitHub Actions CI에서 실행해 통과를 확인한 뒤 `test-result.json`과 포트폴리오 PDF를 갱신해야 한다.
+

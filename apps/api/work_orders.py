@@ -12,6 +12,7 @@ from apps.api.database import (
     SCHEMA_LOCK_ID,
     SUPPORTED_ITEM_REVISIONS,
     SUPPORTED_REGISTRATION_REVISIONS,
+    revisions_from,
 )
 from contracts.conflict_codes import ConflictError, ConflictReason
 from contracts.models import ContractModel, Identifier, Parameters, UInt64, UTCTimestamp
@@ -356,7 +357,7 @@ _ACTIVE_RUN = text(
 )
 
 
-REUSE_REVISIONS = frozenset({"0028_work_order_reuse"})
+REUSE_REVISIONS = revisions_from("0028_work_order_reuse")
 
 
 def active_run(connection: Connection, work_order_id: str) -> str | None:

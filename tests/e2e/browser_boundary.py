@@ -9,6 +9,7 @@ No production deployment or Claude-owned source is changed.
 from __future__ import annotations
 
 import asyncio
+import os
 import secrets
 from contextlib import AsyncExitStack, asynccontextmanager
 from datetime import timedelta
@@ -49,6 +50,16 @@ from apps.simulator.plc import PLCInputs
 from contracts.models import CommandRequest
 
 
+def _chromium_executable() -> str | None:
+    configured = os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH")
+    if configured:
+        return configured
+    for candidate in ("/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome"):
+        if Path(candidate).is_file():
+            return candidate
+    return None
+
+
 class BrowserBoundary:
     def __init__(self, pipeline, directory, evidence):
         self.controller, self.server, self.opc, self.pump, service = pipeline
@@ -74,7 +85,6 @@ class BrowserBoundary:
 
     @asynccontextmanager
     async def running(self):
-        assert Path("/usr/bin/chromium").is_file(), "Actual /usr/bin/chromium required"
         assert (ROOT / "apps/web/dist/index.html").is_file(), "Build web distribution first"
         async with AsyncExitStack() as stack:
             auth = UserAuth(self.engine, allowed_origins={self.origin})
@@ -88,7 +98,7 @@ class BrowserBoundary:
             await stack.enter_async_context(http_server(app, int(self.origin.rsplit(":", 1)[1])))
             playwright = await stack.enter_async_context(async_playwright())
             browser = await playwright.chromium.launch(
-                executable_path="/usr/bin/chromium",
+                executable_path=_chromium_executable(),
                 headless=True,
                 args=["--no-sandbox", "--disable-dev-shm-usage"],
             )
@@ -310,7 +320,14 @@ class BrowserBoundary:
         assert response.status == 200, f"Browser GET {path}: {response.status}"
         return await response.json()
 
+    async def open_page(self, page_id: str) -> None:
+        button = self.page.locator(f"#workspace-{page_id}")
+        if await button.get_attribute("aria-current") != "page":
+            await button.click()
+            await expect(button).to_have_attribute("aria-current", "page")
+
     async def command(self, kind, *, browser_request=False):
+        await self.open_page("control")
         if browser_request:
             issued = now()
             request = CommandRequest(
@@ -330,6 +347,9 @@ class BrowserBoundary:
             )
             assert response.status == 200, f"Browser command POST: {response.status}"
             command_id = request.command_id
+            lookup_box = self.page.locator(".lc-lookup-box")
+            if await lookup_box.get_attribute("open") is None:
+                await lookup_box.locator("summary").click()
             await self.page.locator("#command-lookup-id").fill(command_id)
             await self.page.locator("#command-lookup-submit").click()
         else:
@@ -364,11 +384,13 @@ class BrowserBoundary:
         return row
 
     async def alarm(self, asset, status, alarm_id=None):
-        await self.page.get_by_label("알람 대상", exact=True).select_option(asset)
-        await self.page.locator(".alarm-filters select").select_option("all")
+        await self.open_page("alarms")
+        asset_select = self.page.get_by_label("알람 대상", exact=True)
+        range_select = self.page.get_by_label("조회 범위", exact=True)
+        await asset_select.select_option(asset)
+        await range_select.select_option("all")
 
         async def find():
-            await self.page.get_by_role("button", name="기록 새로 조회", exact=True).click()
             rows = await self.get(
                 "/api/v1/alarms", self.binding | {"asset_id": asset, "view": "all"}
             )
@@ -387,10 +409,14 @@ class BrowserBoundary:
                 ):
                     await locator.locator("button").click()
                     return row
+                # AlarmPanel auto-polls every 15s; toggle range to trigger an immediate reread.
+                await range_select.select_option("attention")
+                await range_select.select_option("all")
 
         return await self.wait(find, 25)
 
     async def ack(self):
+        await self.open_page("alarms")
         await expect(self.page.locator("#alarm-acknowledge")).to_be_enabled()
         await self.page.locator("#alarm-acknowledge").click()
         await expect(self.page.locator("#alarm-action-phase")).to_have_attribute(
