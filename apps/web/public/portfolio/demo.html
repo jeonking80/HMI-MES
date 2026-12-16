@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HMI · MES 설비 운영 시스템 — 실제 운전 시연 영상</title>
+  <style>
+    :root {
+      --bg: #0b1626;
+      --panel: #12233b;
+      --panel-2: #182e4d;
+      --border: #264268;
+      --text: #eef4fb;
+      --muted: #9eb3cc;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --good: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #132846 0%, var(--bg) 62%);
+      color: var(--text);
+      font-family: "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #7cb3ff;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 2.6vw, 28px);
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover {
+      background: var(--panel-2);
+      border-color: #4b79b8;
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn.primary:hover {
+      background: #2563eb;
+    }
+    .player-card {
+      background: #070e18;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .video-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #000;
+    }
+    .player-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #d6f5e1;
+      font-weight: 600;
+    }
+    .live-pill i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--good);
+      display: inline-block;
+    }
+    .chapters {
+      margin-top: 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .chapters h2 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: #cfe0f5;
+    }
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+    }
+    .chapter-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(11, 22, 38, 0.55);
+      color: var(--text);
+      font: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .chapter-btn:hover,
+    .chapter-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .chapter-time {
+      flex: 0 0 auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #8cc0ff;
+      background: rgba(59, 130, 246, 0.18);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    footer {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    footer a { color: #8cc0ff; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">HMI · MES 설비 운영 시스템 · Live Demo</div>
+        <h1>실제 OPC UA · PostgreSQL 연동 시연 영상</h1>
+        <p class="sub">로그인 → 실시간 48개 태그 모니터링 → 운전 중 설정 변경(150→155 ℃) → 알람 확인 → 종료·정산 → 트렌드·보고서·대시보드·SPC</p>
+      </div>
+      <div class="nav-links">
+        <a class="btn primary" href="/portfolio/hmi-mes-portfolio-2p.pdf" target="_blank" rel="noopener">요약 PDF (2쪽)</a>
+        <a class="btn" href="/portfolio/hmi-mes-portfolio.pdf" target="_blank" rel="noopener">상세 PDF (14쪽)</a>
+        <a class="btn" href="/" target="_blank" rel="noopener">공개 데모 열기 ↗</a>
+        <a class="btn" href="/portfolio/hmi-mes-demo.mp4" download="HMI-MES-demo.mp4">MP4 다운로드</a>
+      </div>
+    </header>
+
+    <section class="player-card" aria-label="시연 영상 플레이어">
+      <div class="video-box">
+        <video id="demo-video" src="/portfolio/hmi-mes-demo.mp4" poster="/portfolio/demo-poster.png" controls autoplay muted playsinline preload="auto"></video>
+      </div>
+      <div class="player-bar">
+        <span class="live-pill"><i aria-hidden="true"></i>실제 설비 시뮬레이터 · 암호화 OPC UA · 게이트웨이 · PostgreSQL 17 · 웹 HMI 전체 경로 촬영</span>
+        <span id="meta-info">1280×720 · H.264 MP4</span>
+      </div>
+    </section>
+
+    <section class="chapters" aria-label="구간 바로가기">
+      <h2>구간 바로가기 (클릭하면 해당 시점부터 재생됩니다)</h2>
+      <div class="chapter-grid" id="chapter-list"></div>
+    </section>
+
+    <footer>
+      <span>작성자 전우석 · Python 2,897 + 웹 101 자동화 시험 통과</span>
+      <span><a href="https://github.com/jeonking80/portfolio/tree/main/HMI-MES" target="_blank" rel="noopener">포트폴리오 문서 저장소 ↗</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const DEFAULT_CHAPTERS = [
+      { time: 0, label: '로그인 및 실시간 HMI 진입' },
+      { time: 4, label: '실시간 라인 모니터링 · OPC UA 48개 태그' },
+      { time: 15, label: '운전 제어 · 실링 온도 설정 변경 (150 → 155 ℃)' },
+      { time: 23, label: '일시 정지 및 재가동 · 원래 명령 ID 추적' },
+      { time: 30, label: '알람 발생 및 작업자 확인(ACK)' },
+      { time: 40, label: '작업 정상 종료 및 설비 최종 정산(SETTLED)' },
+      { time: 46, label: '작업지시 · 트렌드 · 실적 보고서 · 대시보드 · SPC' }
+    ];
+    const video = document.getElementById('demo-video');
+    const list = document.getElementById('chapter-list');
+    const metaInfo = document.getElementById('meta-info');
+
+    const fmt = (sec) => {
+      const s = Math.max(0, Math.floor(sec));
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    };
+
+    function renderChapters(chapters) {
+      list.innerHTML = '';
+      chapters.forEach((ch, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chapter-btn';
+        btn.dataset.time = String(ch.time);
+        btn.innerHTML = '<span class="chapter-time">' + fmt(ch.time) + '</span><span>' + ch.label + '</span>';
+        btn.addEventListener('click', () => {
+          video.currentTime = ch.time;
+          video.play().catch(() => {});
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    video.addEventListener('timeupdate', () => {
+      const buttons = [...list.querySelectorAll('.chapter-btn')];
+      let activeIdx = 0;
+      buttons.forEach((b, i) => {
+        if (video.currentTime + 0.3 >= Number(b.dataset.time)) activeIdx = i;
+      });
+      buttons.forEach((b, i) => b.classList.toggle('active', i === activeIdx));
+    });
+
+    fetch('/portfolio/demo-meta.json', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((meta) => {
+        if (meta && Array.isArray(meta.chapters) && meta.chapters.length) {
+          renderChapters(meta.chapters);
+          const mb = meta.size_bytes ? (meta.size_bytes / 1e6).toFixed(2) + ' MB · ' : '';
+          const dur = meta.duration_seconds ? fmt(meta.duration_seconds) + ' · ' : '';
+          metaInfo.textContent = dur + mb + (meta.resolution || '1280×720') + ' · H.264 MP4';
+        } else {
+          renderChapters(DEFAULT_CHAPTERS);
+        }
+      })
+      .catch(() => renderChapters(DEFAULT_CHAPTERS));
+  </script>
+</body>
+</html>

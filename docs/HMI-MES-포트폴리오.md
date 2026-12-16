@@ -1,12 +1,14 @@
 # HMI-MES 포트폴리오
 
-작성자: **전우석** · 개발 기간: **2026-10-20 ~ 10-28 (9일)** · 최종 갱신 2026-11-01
+작성자: **전우석** · 개발 기간: **2026-10-20 ~ 10-28 (9일)** · 최종 갱신 2026-12-16
 
-**[PDF 내려받기](../apps/web/public/portfolio/hmi-mes-portfolio.pdf)** · [HTML 원본](../apps/web/public/portfolio/hmi-mes-portfolio.html) · 공개 주소: <https://hmi-mes.vercel.app/portfolio/hmi-mes-portfolio.pdf>
+- **시연 영상 (클릭 즉시 재생):** <https://hmi-mes.vercel.app/portfolio/demo.html> ([MP4 직접 링크](../apps/web/public/portfolio/hmi-mes-demo.mp4))
+- **사람인 제출용 2쪽 요약 PDF:** [PDF 내려받기](../apps/web/public/portfolio/hmi-mes-portfolio-2p.pdf) · 공개 주소: <https://hmi-mes.vercel.app/portfolio/hmi-mes-portfolio-2p.pdf> (빌드: `node scripts/build-saramin-portfolio.mjs`)
+- **상세 14쪽 PDF:** [PDF 내려받기](../apps/web/public/portfolio/hmi-mes-portfolio.pdf) · [HTML 원본](../apps/web/public/portfolio/hmi-mes-portfolio.html) · 공개 주소: <https://hmi-mes.vercel.app/portfolio/hmi-mes-portfolio.pdf>
 
-A4 가로 14쪽입니다. 사용자가 준 구성안 14개 항목을 그대로 따랐습니다.
+상세본은 A4 가로 14쪽(구성안 14개 항목), 사람인 제출용 요약본은 A4 세로 2쪽(시연 영상 즉시 재생 하이퍼링크 포함)입니다.
 
-**제출용 저장소:** <https://github.com/jeonking80/portfolio/tree/main/HMI-MES> — 면접관에게는 이 저장소만 보여 줍니다. PDF 안의 문서 링크는 모두 이 저장소를 가리키고, 코드 저장소(HMI-MES) 링크는 넣지 않습니다. 빌드 스크립트가 코드 저장소 링크를 발견하면 생성을 멈춥니다. PDF를 다시 만들면 `apps/web/public/portfolio/hmi-mes-portfolio.pdf`를 제출용 저장소의 `HMI-MES/hmi-mes-portfolio.pdf`에도 복사합니다.
+**제출용 저장소:** <https://github.com/jeonking80/portfolio/tree/main/HMI-MES> — 면접관에게는 이 저장소만 보여 줍니다. PDF 안의 문서 링크는 모두 이 저장소와 공개 데모(`hmi-mes.vercel.app`)를 가리키고, 코드 저장소(HMI-MES) 링크는 넣지 않습니다. 빌드 스크립트가 코드 저장소 링크를 발견하면 생성을 멈춥니다. PDF를 다시 만들면 제출용 저장소(`jeonking80/portfolio`)의 `HMI-MES/`에도 복사합니다.
 
 ## 구성
 

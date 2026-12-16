@@ -2,13 +2,15 @@
 
 가상 포장라인 설비를 **실제 암호화 OPC UA**로 연결해 설비 감시·제어, 알람, 작업지시, 생산실적 정산까지 이어지는 스마트팩토리 운영 시스템입니다. 현장 설비는 독립 실행되는 **설비 시뮬레이터 앱(가상 PLC 포함)**으로 구현했고, 운영 시스템은 그 데이터를 수집해 웹 HMI·MES 화면으로 제공합니다.
 
-**[포트폴리오 PDF (A4 가로 14쪽)](apps/web/public/portfolio/hmi-mes-portfolio.pdf)** · [구성과 촬영 범위](docs/HMI-MES-포트폴리오.md) — 2026-10-29 공개 배포를 실제 운전하며 촬영
+- **[▶ 시연 영상 바로 재생 (1분 22초 · 클릭 즉시 재생)](https://hmi-mes.vercel.app/portfolio/demo.html)** · [MP4 다운로드 (GitHub Release v1.0-demo)](https://github.com/jeonking80/HMI-MES/releases/download/v1.0-demo/HMI-MES-demo.mp4)
+- **[사람인 제출용 요약 포트폴리오 PDF (A4 세로 2쪽 · 시연 영상 링크 포함)](apps/web/public/portfolio/hmi-mes-portfolio-2p.pdf)** ([웹 바로보기](https://hmi-mes.vercel.app/portfolio/hmi-mes-portfolio-2p.pdf))
+- **[상세 포트폴리오 PDF (A4 가로 14쪽)](apps/web/public/portfolio/hmi-mes-portfolio.pdf)** · [구성과 촬영 범위](docs/HMI-MES-포트폴리오.md)
 
 KULS가 공개한 [HMI 시스템 구성예시](https://www.kuls.co.kr/ict/kict/ict_smartfactory_hmi.php)(현장설비 → Master PLC → OPC 서버 → HMI·MES 서버 → 모니터링)를 기준으로 각 계층의 역할을 직접 구현했습니다.
 
-![라인 모니터링 화면 — 실제 OPC UA 수집값으로 운전 중](docs/assets/screenshots/line-monitoring-running.png)
+[![실제 OPC UA · PostgreSQL 연동 시연 영상 — 클릭하면 바로 재생됩니다](docs/assets/screenshots/demo-poster.png)](https://hmi-mes.vercel.app/portfolio/demo.html)
 
-<sub>로컬 전체 경로 검증(`scripts/check-operable-system.py`) 중 실제 설비 앱이 생산하는 상태를 캡처했습니다. 모의 값이 아닙니다.</sub>
+<sub>위 이미지를 클릭하면 실제 설비 시뮬레이터 → 암호화 OPC UA → 게이트웨이 → PostgreSQL 17 → 웹 HMI 전 과정 시연 영상(로그인 · 48개 태그 감시 · 온도 설정 변경 150→155 ℃ · 알람 확인 · 종료/정산 · 트렌드/보고서/대시보드/SPC)이 브라우저에서 바로 재생됩니다.</sub>
 
 ## 핵심 설계 포인트
 
