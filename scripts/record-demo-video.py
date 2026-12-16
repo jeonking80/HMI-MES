@@ -470,7 +470,7 @@ async def _record(output_mp4: Path, frames_dir: Path | None, meta_path: Path | N
                                     "parameters": {
                                         "temperature_c": 150.0,
                                         "speed_m_per_min": 10.0,
-                                        "pressure_bar": 5.5,
+                                        "air_pressure_bar": 5.5,
                                     },
                                 },
                             ),
