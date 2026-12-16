@@ -221,20 +221,21 @@ async def _record(output_mp4: Path, frames_dir: Path | None, meta_path: Path | N
                 auth.bootstrap_user(
                     login_name,
                     initial_pw,
-                    roles={"operator", "production_planner", "equipment_admin"},
+                    roles={"operator", "production_manager", "equipment_admin"},
                 )
+                ch1 = auth.begin_login()
                 boot_session = auth.login(
-                    login_name, initial_pw, origin=origin, remote_addr="127.0.0.1"
-                )
-                auth.change_password(
-                    boot_session.token,
-                    current_password=initial_pw,
-                    new_password=demo_pw,
-                    csrf_token=boot_session.csrf_token,
+                    login_name,
+                    initial_pw,
+                    challenge_token=ch1.token,
+                    csrf_token=ch1.csrf_token,
                     origin=origin,
                 )
-                api_session = auth.login(
-                    login_name, demo_pw, origin=origin, remote_addr="127.0.0.1"
+                api_session = auth.change_password(
+                    boot_session.token,
+                    demo_pw,
+                    csrf_token=boot_session.csrf_token,
+                    origin=origin,
                 )
 
                 base_service = IngestionService(engine)
@@ -522,18 +523,17 @@ async def _record(output_mp4: Path, frames_dir: Path | None, meta_path: Path | N
                             headers=headers,
                             json={
                                 **binding,
-                                "intent_id": "demo-bind-001",
                                 "command_id": "demo-load-001",
-                                "execution_id": "EX-20261216-001",
-                                "expected_row_version": "2",
+                                "expected_work_order_version": "2",
+                                "expected_control_version": str(controller.state.control_version),
                                 "auto_end_at_target": False,
-                                "start_when_ready": False,
                             },
                         )
                         if bind_resp.status_code != 200:
                             raise RuntimeError(
                                 f"Bind failed: {bind_resp.status_code} {bind_resp.text}"
                             )
+                        execution_id = bind_resp.json()["execution_id"]
                         load_req = CommandRequest.model_validate(bind_resp.json()["load_request"])
                         assert (await opc_client.submit_command(load_req)).disposition == "ACCEPTED"
                         for _ in range(15):
@@ -545,7 +545,7 @@ async def _record(output_mp4: Path, frames_dir: Path | None, meta_path: Path | N
                         start_req = CommandRequest(
                             command_id="demo-start-001",
                             target_id="Line",
-                            execution_id="EX-20261216-001",
+                            execution_id=execution_id,
                             requested_by=login_name,
                             requested_at=_now(),
                             expires_at=_now() + timedelta(seconds=10),
