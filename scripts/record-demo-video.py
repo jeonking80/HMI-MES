@@ -361,7 +361,7 @@ async def _record(output_mp4: Path, frames_dir: Path | None, meta_path: Path | N
                                 rule=AlarmRule(
                                     rule_id="demo-temperature", version="v1", severity="HIGH"
                                 ),
-                                setpoint_c=150.0,
+                                setpoint_c=155.0,
                             ),
                         ),
                     )
