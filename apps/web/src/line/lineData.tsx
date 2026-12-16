@@ -95,7 +95,7 @@ function LiveProvider({ base, source, session, onSessionInvalid, active, childre
     : snapshot.health.state !== 'CAPTURE_FRESH' || heartbeat !== 'GOOD' ? '최근 수집과 PLC 하트비트 정상을 모두 확인해야 합니다.'
       : snapshot.health.source_conflicted || snapshot.health.reconciliation_required || snapshot.missing_tag_ids.length > 0 ? '수집원 충돌·대조 필요·미수신 태그를 먼저 확인해 주세요.' : ''
   const health = !snapshot ? '확인 중' : current ? (locallyStale && snapshot.health.state === 'CAPTURE_FRESH' ? '수집 지연' : healthLabels[snapshot.health.state] ?? '불명') : '조회 지연'
-  const lineState = snapshot && derivedUsable('Line.State') ? snapshot.screen.view.state : null
+  const lineState = snapshot && derivedUsable('Line.State') && heartbeat !== 'UNKNOWN' && heartbeat !== 'ALARM' ? snapshot.screen.view.state : null
   const healthTone: Tone = !snapshot || !current ? 'unknown' : locallyStale || snapshot.health.state === 'STALE' || snapshot.health.state === 'DEGRADED' ? 'warn' : snapshot.health.state === 'CAPTURE_FRESH' ? 'good' : 'unknown'
   const executionText = snapshot && derivedUsable('Line.ActiveExecutionId') ? snapshot.screen.view.execution_id : null
   const known = (tagId: string) => {

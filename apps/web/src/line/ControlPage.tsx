@@ -123,11 +123,11 @@ function useLineStatus(source: Source, onSessionInvalid: () => void): LineStatus
 function stepOf(live: LiveLine, powerState: string | null, run: ActiveRun | null | undefined): { current: Step; fault: boolean; unknown: boolean } {
   const state = Number(live.known('Line.State'))
   const fault = [5, 6, 7].includes(state)
-  const unknown = live.lineState === null || powerState === null || powerState === 'UNKNOWN' || run === undefined
+  const unknown = live.known('Line.State') === null || powerState === null || powerState === 'UNKNOWN' || run === undefined
   if (powerState !== 'RUNNING' && powerState !== 'NOT_MANAGED') return { current: 1, fault, unknown: powerState === null || powerState === 'UNKNOWN' }
   const made = production(live.known)
   const produced = (made.good ?? 0) + (made.reject ?? 0) > 0
-  if (live.lineState === null && (live.snapshot?.screen.view.state === 'RUNNING' || live.snapshot?.screen.view.state === 'PAUSED')) {
+  if (live.known('Line.State') === null && (live.snapshot?.screen.view.state === 'RUNNING' || live.snapshot?.screen.view.state === 'PAUSED')) {
     return { current: 4, fault: false, unknown: true }
   }
   if ([2, 3].includes(state)) return { current: 4, fault, unknown }
@@ -166,9 +166,10 @@ function LiveControl({ live, source, session, onSessionInvalid, workflow, tracke
   const blockedReason = powerOff ? `${powerLabels[power.state ?? ''] ?? '설비 전원 상태 확인 필요'} · ① 전원에서 켜 주세요.` : live.blockedReason
   const cmd = useLineCommands({ source, session, blockedReason, newIntentBlocked: newIntentBlocked(workflow, live.controlValues), values: live.controlValues, tracked, setTracked, onSessionInvalid })
   const rawStep = stepOf(live, power.state, run)
+  const hasLiveState = live.known('Line.State') !== null
   const [lastActiveStep, setLastActiveStep] = useState<Step | null>(null)
-  if (live.lineState !== null && lastActiveStep !== rawStep.current) setLastActiveStep(rawStep.current)
-  const step = live.lineState === null && lastActiveStep !== null && (power.state === 'RUNNING' || power.state === 'NOT_MANAGED')
+  if (hasLiveState && lastActiveStep !== rawStep.current) setLastActiveStep(rawStep.current)
+  const step = !hasLiveState && lastActiveStep !== null && (power.state === 'RUNNING' || power.state === 'NOT_MANAGED')
     ? { current: lastActiveStep, fault: false, unknown: true }
     : rawStep
   // A picked step stays open only while the line is still in the step it was picked from.
