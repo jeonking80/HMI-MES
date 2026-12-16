@@ -728,9 +728,11 @@ async def _record(output_mp4: Path, frames_dir: Path | None, meta_path: Path | N
                     # Scene 5: Graceful END_RUN & Final Settlement
                     mark("작업 정상 종료 및 설비 최종 정산(SETTLED)")
                     await open_page("control")
+                    await asyncio.sleep(1.8)
                     await expect(page.locator("#command-END_RUN")).to_be_enabled()
                     await page.locator("#command-END_RUN").click()
-                    await asyncio.sleep(1.0)
+                    await asyncio.sleep(0.5)
+                    await expect(page.locator("#command-END_RUN-confirm")).to_be_enabled()
                     await page.locator("#command-END_RUN-confirm").click()
                     await expect(page.locator("#command-status")).to_have_attribute(
                         "data-status", "SUCCEEDED", timeout=25_000
