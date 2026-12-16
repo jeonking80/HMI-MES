@@ -769,7 +769,7 @@ async def _record(output_mp4: Path, frames_dir: Path | None, meta_path: Path | N
                     await asyncio.sleep(3.2)
 
                     await open_page("spc")
-                    await page.locator('[data-page="spc"] .kpi-grid').first.wait_for(timeout=15_000)
+                    await page.locator('[data-page="spc"]').wait_for(timeout=15_000)
                     await asyncio.sleep(3.2)
 
                     total_duration = round(time.monotonic() - rec_start, 1)
