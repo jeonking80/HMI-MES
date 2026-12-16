@@ -1,0 +1,64 @@
+name: Record Demo Video
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  record-demo:
+    name: Record Real HMI-MES Demo Video
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install Korean fonts and ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk ffmpeg
+          fc-cache -f
+
+      - name: Bootstrap Python, Web, PostgreSQL, and Chromium
+        run: |
+          ./scripts/bootstrap-python.sh
+          ./scripts/bootstrap-web.sh
+          ./scripts/bootstrap-postgres.sh
+          .venv/bin/playwright install chromium
+
+      - name: Build web bundle (polling + analytics)
+        working-directory: apps/web
+        run: VITE_SCREEN_TRANSPORT=polling VITE_ANALYTICS_PAGES=enabled npm run build
+
+      - name: Record live demo video
+        run: |
+          .venv/bin/python scripts/record-demo-video.py \
+            --output demo-artifacts/HMI-MES-demo.mp4 \
+            --frames-dir demo-artifacts/frames \
+            --meta demo-artifacts/demo-meta.json
+
+      - name: Upload demo video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hmi-mes-demo-video
+          path: demo-artifacts/
+          retention-days: 7
