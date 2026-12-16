@@ -119,7 +119,7 @@ jobs:
 
       - name: Build web dist for browser e2e tests
         working-directory: apps/web
-        run: npm run build
+        run: VITE_SCREEN_TRANSPORT=polling VITE_ANALYTICS_PAGES=enabled npm run build
 
       - name: Run full check-local.sh
         run: ./scripts/check-local.sh

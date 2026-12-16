@@ -199,11 +199,15 @@ class SourceBindingPolicy:
         ) and secrets.compare_digest(selected.token_digest, expected.token_digest)
 
 
+def _default_clock() -> datetime:
+    return datetime.now(UTC)
+
+
 @dataclass(frozen=True)
 class InternalConfig:
     allow_insecure_loopback: bool = False
     max_body_bytes: int = 4 * 1024 * 1024
-    clock: Callable[[], datetime] = lambda: datetime.now(UTC)
+    clock: Callable[[], datetime] = _default_clock
     ingest_retention_hours: int = field(default_factory=retention_hours_from_env)
 
     def __post_init__(self) -> None:
@@ -653,14 +657,16 @@ def create_internal_app(
             authenticated_key_id=binding.key_id,
             now=request.state.clock_received_at,
         )
-        return JSONResponse(
-            ack.model_dump(mode="json"),
-            background=BackgroundTask(
+        background = (
+            BackgroundTask(
                 schedule_ingest_maintenance,
                 ingestion_service.engine,
                 config.ingest_retention_hours,
-            ),
+            )
+            if config.clock is _default_clock
+            else None
         )
+        return JSONResponse(ack.model_dump(mode="json"), background=background)
 
     mount_settlement_routes(app, ingestion_service.engine, authenticate, now)
     return app

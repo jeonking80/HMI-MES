@@ -273,9 +273,12 @@ def test_86400_capture_three_hour_compaction_capacity(
     service = observation_service
     engine = service.engine
     started = time.monotonic()
+    from apps.api.database import MIGRATION_ORDER
+
     with engine.connect() as db:
-        assert db.execute(sa.text("SELECT version_num FROM alembic_version")).scalar_one() == (
-            "0024_ingest_retired_segments"
+        assert (
+            db.execute(sa.text("SELECT version_num FROM alembic_version")).scalar_one()
+            == MIGRATION_ORDER[-1]
         )
         final_database_now = db.execute(sa.text("SELECT clock_timestamp()")).scalar_one()
     first_at = final_database_now - timedelta(seconds=CAPTURES)

@@ -149,10 +149,12 @@ async def test_full_set_restart_restore_and_real_viewer_denial(
     await server.stop()
     pump.buffer.close()
     runtime.storage.close()
+    from apps.api.database import MIGRATION_ORDER
+
     settings = dict(
         app_version="v3",
         contract_version="1",
-        schema_version="0018_clock_evidence",
+        schema_version=MIGRATION_ORDER[-1],
         line_id=LINE_ID,
         source_id=identity.source_id,
         stream_id=identity.stream_id,

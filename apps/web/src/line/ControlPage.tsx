@@ -165,7 +165,12 @@ function LiveControl({ live, source, session, onSessionInvalid, workflow, tracke
   const powerOff = power.managed && power.state !== null && power.state !== 'RUNNING'
   const blockedReason = powerOff ? `${powerLabels[power.state ?? ''] ?? '설비 전원 상태 확인 필요'} · ① 전원에서 켜 주세요.` : live.blockedReason
   const cmd = useLineCommands({ source, session, blockedReason, newIntentBlocked: newIntentBlocked(workflow, live.controlValues), values: live.controlValues, tracked, setTracked, onSessionInvalid })
-  const step = stepOf(live, power.state, run)
+  const rawStep = stepOf(live, power.state, run)
+  const [lastActiveStep, setLastActiveStep] = useState<Step | null>(null)
+  if (live.lineState !== null && lastActiveStep !== rawStep.current) setLastActiveStep(rawStep.current)
+  const step = live.lineState === null && lastActiveStep !== null && (power.state === 'RUNNING' || power.state === 'NOT_MANAGED')
+    ? { current: lastActiveStep, fault: false, unknown: true }
+    : rawStep
   // A picked step stays open only while the line is still in the step it was picked from.
   const [picked, setPicked] = useState<{ step: Step; from: Step } | null>(null)
   const open = picked && picked.from === step.current ? picked.step : null

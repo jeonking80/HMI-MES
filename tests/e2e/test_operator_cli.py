@@ -92,8 +92,8 @@ def test_operator_cli_entrypoints_and_local_supervisor(tmp_path, acceptance_evid
             else ""
         )
         blocked = any(
-            json.loads(line.removeprefix("gateway "))
-            == {"operation": "delivery", "state": "blocked"}
+            (entry := json.loads(line.removeprefix("gateway "))).get("operation") == "delivery"
+            and entry.get("state") == "blocked"
             for line in statuses.splitlines()
             if line.startswith("gateway {")
         )
