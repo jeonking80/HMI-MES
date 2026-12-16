@@ -15,10 +15,10 @@ export function useScreenSubscription(scope: ScreenScope, csrf: string, onSessio
   const projection = useRef<ScreenProjection | null>(null)
   const receivedAt = useRef(0)
   const activeRef = useRef(active)
-  activeRef.current = active
   const pollerRef = useRef<ReturnType<typeof createScreenPoller> | null>(null)
   const [revision, setRevision] = useState(0)
   useEffect(() => {
+    activeRef.current = active
     if (active && document.visibilityState === 'visible') pollerRef.current?.resume()
   }, [active])
   useEffect(() => {
