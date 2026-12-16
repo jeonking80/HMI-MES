@@ -814,3 +814,20 @@ M1의 주요 독립 운전·권한·실제 생산 경로는 확인했지만, 원
   - `.github/workflows/ci.yml`, `LICENSE` 추가.
 - 검증 범위(오프라인 제약): 원격 작업 VM의 외부 레지스트리(PyPI·npm·Docker Hub) 차단으로 인해 `ruff check`, `ruff format --check`, Python 문법 검사(`py_compile`), `MIGRATION_ORDER` 정합성 검사, Markdown 링크 검사까지만 실행해 통과했다. 전체 `./scripts/check-local.sh`(Docker PostgreSQL·Playwright 포함)와 웹 빌드/시험은 네트워크가 연결된 로컬 환경 또는 GitHub Actions CI에서 실행해 통과를 확인한 뒤 `test-result.json`과 포트폴리오 PDF를 갱신해야 한다.
 
+### 2026-12-16 GitHub Actions 전체 `check-local.sh` 통과
+
+- 경량 CI 및 전체 CI(Docker PostgreSQL 17 + Playwright Chromium)를 GitHub Actions(`workflow_dispatch`, `run_full_e2e: true`)에서 실행하며 발견된 결함을 순차적으로 수정했다:
+  - `apps/web/src/useScreenSubscription.ts` (`1dfa38f`): `activeRef.current` 갱신을 `useEffect` 안으로 이동해 ESLint `react-hooks/refs` 오류 해결.
+  - `apps/api/internal.py` (`7b55d60`): 테스트용 커스텀 시계 주입 시 PostgreSQL 벽시계 기준의 비동기 retention 정리가 과거 시계 데이터를 즉시 삭제하지 않도록 가드 추가(10개 시계·알람·내부 API 시험 통과).
+  - `tests/e2e/test_restore_acceptance.py`, `tests/performance/test_ingest_compaction_capacity.py` (`7b55d60`): 하드코딩된 구 스키마 리비전(`0018`, `0024`) 검증을 `MIGRATION_ORDER[-1]`로 갱신(4개 시험 통과).
+  - `tests/e2e/test_operator_cli.py` (`7b55d60`): `sanitized_line`이 포함하는 `error` 필드를 허용하도록 차단 로그 판정 조건 보완(1개 시험 통과).
+  - `.github/workflows/ci.yml` (`7b55d60`, `0864f84`): 브라우저 종단·FIFO 복구 시험 전에 폴링 웹 번들(`VITE_SCREEN_TRANSPORT=polling VITE_ANALYTICS_PAGES=enabled`)을 선빌드하고, 2×86,400캡처 압축·용량 시험 실행 시간을 수용하도록 `full-local-suite` 타임아웃을 90분으로 상향.
+  - `apps/web/src/line/ControlPage.tsx`, `apps/web/src/line/lineData.tsx` (`0864f84`): 현장 링크 단절(`DELAYED`/`ALARM`) 및 OPC 단절 시 `live.known('Line.State') === null` 기준으로 직전 활성 단계(`lastActiveStep`)를 유지하고, `heartbeat`가 `UNKNOWN`/`ALARM`이면 `lineState`를 즉시 `null`(`불명`)로 내리도록 보강(`test_t06_browser_real_disconnect[field]`·`[OPC]` 모두 통과).
+- 최종 전체 통과 기록([CI Run #49694484067](https://github.com/jeonking80/HMI-MES/actions/runs/49694484067), 커밋 `0864f84`, `ubuntu-24.04` + Docker PostgreSQL 17 + Playwright Chromium):
+  - `./scripts/check-local.sh` 단일 실행 exit 0
+  - `ruff check .` 통과, `ruff format --check .` 489개 파일 통과
+  - Python `pytest`: **2,897 passed, 0 failed, 0 errors** (2 warnings, 3,201.71s — `tests/e2e/test_browser_acceptance.py` 9/9, `test_core_acceptance.py` 6/6, `test_backup_cli.py`·`test_operator_cli.py`·`test_restore_acceptance.py` 4/4, `tests/performance/test_ingest_compaction_capacity.py` 2/2, `tests/integration/test_gateway_fifo_recovery.py` 포함 전체 통과)
+  - Web: `npm run test:screen` **101 passed, 0 failed**, `tsc --noEmit`, `eslint . --max-warnings 0`, `vite build` 모두 통과
+- `docs/assets/portfolio/test-result.json`과 `README.md`를 위 통과 기록으로 갱신했다. 포트폴리오 PDF(`apps/web/public/portfolio/hmi-mes-portfolio.pdf`)의 12쪽 수치를 반영하려면 Noto Sans KR·Playwright 환경에서 `node scripts/build-portfolio.mjs`를 재실행하면 된다.
+
+

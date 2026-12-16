@@ -54,7 +54,7 @@ KULS가 공개한 [HMI 시스템 구성예시](https://www.kuls.co.kr/ict/kict/i
 
 ## 검증 및 CI
 
-GitHub Actions([.github/workflows/ci.yml](.github/workflows/ci.yml))에서 PR/Push마다 Python 린트·포맷, 단위·계약 시험, 웹 테스트·타입 검사·린트·빌드를 자동 검증합니다. Docker(PostgreSQL 17)와 Chromium을 포함하는 전체 통합·종단 검증은 저장소의 로컬 검사 스크립트로 실행합니다.
+GitHub Actions([.github/workflows/ci.yml](.github/workflows/ci.yml))에서 PR/Push마다 Python 린트·포맷, 단위·계약 시험, 웹 테스트·타입 검사·린트·빌드를 자동 검증하고, 수동 실행(`workflow_dispatch`, `run_full_e2e`)으로 Docker(PostgreSQL 17)와 Chromium을 포함한 전체 `./scripts/check-local.sh`까지 검증합니다.
 
 ```sh
 ./scripts/bootstrap-python.sh && ./scripts/bootstrap-web.sh && ./scripts/bootstrap-postgres.sh
@@ -65,7 +65,7 @@ VITE_SCREEN_TRANSPORT=polling VITE_ANALYTICS_PAGES=enabled npm --prefix apps/web
 
 | 검사 | 최근 기록 |
 |---|---|
-| `check-local.sh` 전체 통과 기준 | 2026-10-23 통과(커밋 `c8a24c1`) — Python 2,354개, 웹 시험 91개·타입 검사·린트·빌드 (최신 화면·계약 변경에 맞춘 종단 시험 갱신 후 로컬 재실행 대기) |
+| `check-local.sh` 전체 통과 기준 | 2026-12-16 통과(커밋 `0864f84`, [CI Run #49694484067](https://github.com/jeonking80/HMI-MES/actions/runs/49694484067)) — Python 2,897개(단위·계약·통합·종단·성능, 실패 0), 웹 시험 101개·타입 검사·린트·빌드 |
 | `check-operable-system.py --analytics-dir …` | 2026-10-23 PASS — 같은 호스트 시계 근거로 실제 생산·정산 후 분석 화면 조회. 트렌드 GOOD 138점, 가동 6.4초, 정산 수량 일치 |
 | `check-operable-system.py --guest-dir …` | 2026-10-23 PASS — 게스트 버튼 진입, 조회 전용, 쓰기 403 |
 | `check-app-a-browser.py` | 2026-10-23 PASS — 로그인·권한·응답 유실 복구·작업지시·알람·취소 브라우저 시나리오 |
@@ -246,7 +246,7 @@ OPC UA 채택과 포장라인 공정은 본 프로젝트의 설계 선택입니�
 - [x] 3단계 — I/O 게이트웨이의 수집·저장·명령 전달 연결
 - [x] 4단계 — HMI, 설비 상세, 알람과 트렌드 구현 (공개 배포 알람 규칙 연결은 범위 외)
 - [x] 5단계 — 품목·작업지시·공정 설정, 생산실적, 정지 사유, 보고서·CSV, SPC, 대시보드 구현 및 공개 배포
-- [ ] 6단계 — 장애 복구, 권한, 백업 복원과 통합 검증 (T01~T12 분할 17개·백업/복원 통과, 최신 HEAD 전체 로컬 재검증 대기, 8시간 운전 제외)
+- [ ] 6단계 — 장애 복구, 권한, 백업 복원과 통합 검증 (2026-12-16 전체 `check-local.sh` Python 2,897개·웹 101개 통과, T01~T12·백업/복원 통과, 8시간 연속 운전은 범위 제외)
 
 단계별 실제 검증 결과와 남은 항목은 [개발 진행 상태](docs/DEVELOPMENT_STATUS.md)에 기록합니다.
 
