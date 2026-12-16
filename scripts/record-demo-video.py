@@ -711,7 +711,10 @@ async def _record(output_mp4: Path, frames_dir: Path | None, meta_path: Path | N
                     await asyncio.sleep(1.8)
                     await expect(page.locator("#alarm-acknowledge")).to_be_enabled()
                     await page.locator("#alarm-acknowledge").click()
-                    await expect(page.locator(".alarm-facts")).to_contain_text(login_name)
+                    await expect(page.locator("#alarm-action-phase")).to_have_attribute(
+                        "data-phase", "CONFIRMED", timeout=15_000
+                    )
+                    await expect(page.locator(".alarm-facts").first).to_contain_text(login_name)
                     await asyncio.sleep(2.2)
                     if frames_dir is not None:
                         await page.screenshot(path=str(frames_dir / "03-alarms-ack.png"))
