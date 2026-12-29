@@ -109,6 +109,14 @@
       object-fit: contain;
       background: #000;
     }
+    .sound-on {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      padding: 10px 16px;
+      font-size: 14px;
+    }
+    .sound-on[hidden] { display: none; }
     .player-bar {
       display: flex;
       flex-wrap: wrap;
@@ -202,7 +210,7 @@
       <div>
         <div class="eyebrow">HMI · MES 설비 운영 시스템 · Live Demo</div>
         <h1>실제 OPC UA · PostgreSQL 연동 시연 영상</h1>
-        <p class="sub">로그인 → 실시간 48개 태그 모니터링 → 운전 중 설정 변경(150→155 ℃) → 알람 확인 → 종료·정산 → 트렌드·보고서·대시보드·SPC</p>
+        <p class="sub">작업지시 → 예열·운전과 실행 결과 확인 → 실시간 감시와 알람 확인 → 자동 종료·정산까지, 한국어 해설과 자막으로 설명합니다</p>
       </div>
       <div class="nav-links">
         <a class="btn primary" href="/portfolio/hmi-mes-portfolio-2p.pdf" target="_blank" rel="noopener">요약 PDF (2쪽)</a>
@@ -215,10 +223,11 @@
     <section class="player-card" aria-label="시연 영상 플레이어">
       <div class="video-box">
         <video id="demo-video" src="/portfolio/hmi-mes-demo.mp4" poster="/portfolio/demo-poster.png" controls autoplay muted playsinline preload="auto"></video>
+        <button type="button" id="sound-on" class="btn primary sound-on">🔊 해설 소리 켜기</button>
       </div>
       <div class="player-bar">
-        <span class="live-pill"><i aria-hidden="true"></i>실제 설비 시뮬레이터 · 암호화 OPC UA · 게이트웨이 · PostgreSQL 17 · 웹 HMI 전체 경로 촬영</span>
-        <span id="meta-info">1280×720 · H.264 MP4</span>
+        <span class="live-pill"><i aria-hidden="true"></i>실제 설비 시뮬레이터 · 암호화 OPC UA · 게이트웨이 · PostgreSQL 17 · 웹 HMI 전체 경로 촬영 · AI 음성 해설</span>
+        <span id="meta-info">1920×1080 · H.264 MP4</span>
       </div>
     </section>
 
@@ -235,17 +244,29 @@
 
   <script>
     const DEFAULT_CHAPTERS = [
-      { time: 0, label: '로그인 및 실시간 HMI 진입' },
-      { time: 4, label: '실시간 라인 모니터링 · OPC UA 48개 태그' },
-      { time: 15, label: '운전 제어 · 실링 온도 설정 변경 (150 → 155 ℃)' },
-      { time: 23, label: '일시 정지 및 재가동 · 원래 명령 ID 추적' },
-      { time: 30, label: '알람 발생 및 작업자 확인(ACK)' },
-      { time: 40, label: '작업 정상 종료 및 설비 최종 정산(SETTLED)' },
-      { time: 46, label: '작업지시 · 트렌드 · 실적 보고서 · 대시보드 · SPC' }
+      { time: 0, label: '기계는 정말 움직였을까요? · 지금의 불편' },
+      { time: 25, label: 'HMI · MES 설비 운영 시스템' },
+      { time: 41, label: '① 지시 · 작업지시와 공정 설정 버전' },
+      { time: 57, label: '② 운전 · 예열, 시작, 실행 결과 확인' },
+      { time: 74, label: '② 운전 · 응답이 끊겼을 때' },
+      { time: 83, label: '③ 감시 · 실시간 상태와 알람 확인' },
+      { time: 98, label: '③ 감시 · 통신이 끊겼을 때' },
+      { time: 109, label: '④ 정산 · 자동 종료와 수량 대조' },
+      { time: 126, label: '④ 정산 · 중복 방지와 작업 기록' },
+      { time: 138, label: '전체 구조와 검증 결과' }
     ];
     const video = document.getElementById('demo-video');
     const list = document.getElementById('chapter-list');
     const metaInfo = document.getElementById('meta-info');
+
+    // 자동 재생은 음소거로만 허용되므로 소리는 사용자가 켠다.
+    const soundOn = document.getElementById('sound-on');
+    soundOn.addEventListener('click', () => {
+      video.muted = false;
+      video.currentTime = 0;
+      video.play().catch(() => {});
+    });
+    video.addEventListener('volumechange', () => { soundOn.hidden = !video.muted; });
 
     const fmt = (sec) => {
       const s = Math.max(0, Math.floor(sec));
@@ -283,8 +304,8 @@
         if (meta && Array.isArray(meta.chapters) && meta.chapters.length) {
           renderChapters(meta.chapters);
           const mb = meta.size_bytes ? (meta.size_bytes / 1e6).toFixed(2) + ' MB · ' : '';
-          const dur = meta.duration_seconds ? fmt(meta.duration_seconds) + ' · ' : '';
-          metaInfo.textContent = dur + mb + (meta.resolution || '1280×720') + ' · H.264 MP4';
+          const dur = meta.duration_seconds ? fmt(Math.round(meta.duration_seconds)) + ' · ' : '';
+          metaInfo.textContent = dur + mb + (meta.resolution || '1920×1080') + ' · H.264 MP4';
         } else {
           renderChapters(DEFAULT_CHAPTERS);
         }
