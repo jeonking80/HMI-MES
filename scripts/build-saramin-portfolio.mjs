@@ -74,12 +74,12 @@ const html = `<!doctype html>
           <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg>
         </div>
       </div>
-      <span class="play-label">▶ 01:22 · CLICK TO PLAY</span>
+      <span class="play-label">▶ 02:51 · CLICK TO PLAY</span>
     </div>
     <div class="video-text">
       <div class="v-kicker">LIVE SYSTEM DEMO VIDEO · 클릭 즉시 재생</div>
       <h2>▶ 실제 OPC UA · PostgreSQL 연동 시연 영상 바로 재생</h2>
-      <p>로그인 → 3대 설비 48개 태그 실시간 감시 → 운전 중 실링 온도 설정 변경(150→155 ℃) → 알람 발생·작업자 확인(ACK) → 정상 종료·최종 정산(SETTLED) → 트렌드·보고서·대시보드·SPC까지 실제 실행을 녹화했습니다.</p>
+      <p>작업지시 등록 → 예열·운전과 실행 결과 확인 → 응답이 끊겼을 때 원래 요청 번호로 조회 → 실시간 감시·알람 확인 → 목표 도달 자동 종료·최종 정산까지, 실제로 실행한 화면을 한국어 해설과 자막으로 설명합니다.</p>
       <span class="video-url-pill">▶ ${DEMO_PLAYER_URL.replace('https://', '')} 바로 재생 ↗</span>
     </div>
   </a>
